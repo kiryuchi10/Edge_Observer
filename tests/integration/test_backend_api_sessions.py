@@ -1,0 +1,19 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+
+client = TestClient(app)
+
+
+def test_create_and_get_session():
+    create_resp = client.post(
+        "/v1/sessions/",
+        json={"device_id": "pi-01", "camera_id": "cam-01"},
+    )
+    assert create_resp.status_code == 200
+    session_id = create_resp.json()["id"]
+
+    get_resp = client.get(f"/v1/sessions/{session_id}")
+    assert get_resp.status_code == 200
+    assert get_resp.json()["id"] == session_id
