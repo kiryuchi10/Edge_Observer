@@ -1,37 +1,47 @@
-# Edge Reader MVP
+# Edge Observer (Repositioned from Edge Reader)
 
-A multimodal AI-powered document processing system that handles audio, image, and text inputs with RAG-based chat functionality.
+Edge-first experimental vision and auto-documentation platform for Raspberry Pi + optional MCU trigger nodes.
 
-## Quick Start
+`edge_reader` is now positioned as an integration base that combines:
 
-1. Set up environment:
-```bash
-cp .env.example .env
-# Edit .env with your configuration
-```
+- `visionMapper` style ROI/calibration/coordinate logic
+- edge runtime for ingestion, event logging, OCR triggers, and report generation
 
-2. Install dependencies:
-```bash
-pip install -r requirements.txt
-```
+## Core Direction
 
-3. Run with Docker:
-```bash
-docker-compose up --build
-```
+- edge-first, event-driven runtime
+- lightweight ROI-based analysis by default
+- offline-capable local operation
+- optional backend sync for heavy analytics or RAG
 
-4. Access the API at http://localhost:8000
+## Proposed Structure
 
-## API Endpoints
+- `docs/`: architecture, contracts, roadmap, deployment
+- `apps/edge-agent`: on-device runtime for Pi
+- `apps/backend-api`: optional centralized processing/sync
+- `packages/vision-mapper`: reusable ROI/calibration utilities
+- `packages/event-engine`: trigger and event logic
+- `packages/doc-generator`: Markdown/JSON report generation
+- `packages/shared-types`: shared contracts and schemas
 
-- `GET /healthz` - Health check
-- `POST /ingest/upload-audio` - Audio transcription and emotion analysis
-- `POST /ingest/upload-image` - Image OCR processing
-- `POST /analysis/text` - Text NLP analysis
-- `POST /chat/` - RAG-based chat with documents
+## Documentation First
 
-## Environment Variables
+See the docs package for the integration plan:
 
-- `PAPERS_ROOT` - Root directory for PDF documents
-- `PAPERS_CHAT_DIR` - Directory for chat-related documents
-- `OPENAI_API_KEY` - OpenAI API key (optional for MVP)
+- `docs/project-charter.md`
+- `docs/integration-strategy.md`
+- `docs/repo-merge-plan.md`
+- `docs/requirements.md`
+- `docs/design.md`
+- `docs/tasks.md`
+
+## Implementation Principles
+
+- thin API routes, logic in services/pipelines
+- append-only raw event records
+- explicit schemas/contracts for all endpoints
+- queue-based deferred sync for unstable networks
+
+## Status
+
+Current milestone: docs and repository restructuring baseline for Edge Observer MVP.
