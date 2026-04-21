@@ -24,6 +24,10 @@ class SessionCreate(BaseModel):
     experiment_type: Optional[str] = None
 
 
+class SessionStop(BaseModel):
+    reason: Optional[str] = None
+
+
 class SessionRead(BaseModel):
     id: str
     device_id: str
@@ -33,6 +37,7 @@ class SessionRead(BaseModel):
     status: SessionStatus
     started_at: datetime
     ended_at: Optional[datetime] = None
+    stop_reason: Optional[str] = None
 
 
 class EventCreate(BaseModel):

@@ -4,6 +4,7 @@ from .models import (
     EventType,
     SessionCreate,
     SessionRead,
+    SessionStop,
     SessionStatus,
 )
 
@@ -13,5 +14,6 @@ __all__ = [
     "EventType",
     "SessionCreate",
     "SessionRead",
+    "SessionStop",
     "SessionStatus",
 ]

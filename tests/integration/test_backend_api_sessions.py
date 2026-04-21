@@ -17,3 +17,19 @@ def test_create_and_get_session():
     get_resp = client.get(f"/v1/sessions/{session_id}")
     assert get_resp.status_code == 200
     assert get_resp.json()["id"] == session_id
+
+
+def test_start_and_stop_session():
+    start_resp = client.post(
+        "/v1/sessions/start",
+        json={"device_id": "pi-10", "camera_id": "cam-10"},
+    )
+    assert start_resp.status_code == 200
+    session_id = start_resp.json()["id"]
+
+    stop_resp = client.post(
+        f"/v1/sessions/{session_id}/stop",
+        json={"reason": "test complete"},
+    )
+    assert stop_resp.status_code == 200
+    assert stop_resp.json()["status"] == "stopped"

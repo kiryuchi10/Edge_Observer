@@ -1,14 +1,16 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 from shared_types import EventCreate, EventRead
 
-from ..repositories.memory_store import store
+from ..repositories import store
 
 router = APIRouter()
 
 
 @router.post("/", response_model=EventRead)
 async def create_event(payload: EventCreate) -> EventRead:
+    if store.get_session(payload.session_id) is None:
+        raise HTTPException(status_code=404, detail="Session not found")
     return store.create_event(payload)
 
 

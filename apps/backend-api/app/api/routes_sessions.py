@@ -1,14 +1,19 @@
 from fastapi import APIRouter, HTTPException
 
-from shared_types import SessionCreate, SessionRead
+from shared_types import SessionCreate, SessionRead, SessionStop
 
-from ..repositories.memory_store import store
+from ..repositories import store
 
 router = APIRouter()
 
 
 @router.post("/", response_model=SessionRead)
 async def create_session(payload: SessionCreate) -> SessionRead:
+    return store.create_session(payload)
+
+
+@router.post("/start", response_model=SessionRead)
+async def start_session(payload: SessionCreate) -> SessionRead:
     return store.create_session(payload)
 
 
@@ -20,6 +25,14 @@ async def list_sessions() -> list[SessionRead]:
 @router.get("/{session_id}", response_model=SessionRead)
 async def get_session(session_id: str) -> SessionRead:
     session = store.get_session(session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return session
+
+
+@router.post("/{session_id}/stop", response_model=SessionRead)
+async def stop_session(session_id: str, payload: SessionStop) -> SessionRead:
+    session = store.stop_session(session_id, payload)
     if session is None:
         raise HTTPException(status_code=404, detail="Session not found")
     return session
