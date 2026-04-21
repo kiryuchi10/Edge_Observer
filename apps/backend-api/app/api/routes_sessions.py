@@ -36,3 +36,10 @@ async def stop_session(session_id: str, payload: SessionStop) -> SessionRead:
     if session is None:
         raise HTTPException(status_code=404, detail="Session not found")
     return session
+
+
+@router.delete("/{session_id}", status_code=204)
+async def delete_session(session_id: str) -> None:
+    deleted = store.delete_session(session_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Session not found")

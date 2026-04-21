@@ -33,3 +33,17 @@ def test_start_and_stop_session():
     )
     assert stop_resp.status_code == 200
     assert stop_resp.json()["status"] == "stopped"
+
+
+def test_delete_session():
+    create_resp = client.post(
+        "/v1/sessions/",
+        json={"device_id": "pi-delete", "camera_id": "cam-delete"},
+    )
+    session_id = create_resp.json()["id"]
+
+    delete_resp = client.delete(f"/v1/sessions/{session_id}")
+    assert delete_resp.status_code == 204
+
+    get_resp = client.get(f"/v1/sessions/{session_id}")
+    assert get_resp.status_code == 404

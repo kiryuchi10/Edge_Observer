@@ -26,6 +26,7 @@ class SQLiteStore:
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA foreign_keys = ON")
         return conn
 
     def _init_db(self) -> None:
@@ -57,7 +58,7 @@ class SQLiteStore:
                     extracted_value REAL,
                     unit TEXT,
                     created_at TEXT NOT NULL,
-                    FOREIGN KEY(session_id) REFERENCES sessions(id)
+                    FOREIGN KEY(session_id) REFERENCES sessions(id) ON DELETE CASCADE
                 )
                 """
             )
@@ -111,6 +112,11 @@ class SQLiteStore:
             rows = conn.execute("SELECT * FROM sessions ORDER BY started_at DESC").fetchall()
         return [self._session_from_row(row) for row in rows]
 
+    def delete_session(self, session_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM sessions WHERE id = ?", (session_id,))
+            return cur.rowcount > 0
+
     def create_event(self, payload: EventCreate) -> EventRead:
         created_at = datetime.now(timezone.utc).isoformat()
         event_id = str(uuid4())
@@ -148,6 +154,23 @@ class SQLiteStore:
                     (session_id,),
                 ).fetchall()
         return [self._event_from_row(row) for row in rows]
+
+    def get_event(self, event_id: str) -> EventRead | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM events WHERE id = ?", (event_id,)).fetchone()
+        if row is None:
+            return None
+        return self._event_from_row(row)
+
+    def delete_event(self, event_id: str) -> bool:
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM events WHERE id = ?", (event_id,))
+            return cur.rowcount > 0
+
+    def reset_for_tests(self) -> None:
+        with self._connect() as conn:
+            conn.execute("DELETE FROM events")
+            conn.execute("DELETE FROM sessions")
 
     @staticmethod
     def _session_from_row(row: sqlite3.Row) -> SessionRead:
