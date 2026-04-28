@@ -2,6 +2,8 @@
 .env
 .env.*
 !env.example  # 예시 파일은 포함
+*.md
+!README.md
 
 # 캐시/빌드 파일
 __pycache__/
