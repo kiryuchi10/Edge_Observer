@@ -1,0 +1,12 @@
+Deep learning stacks for Edge Observer (EDGE_READER_DEEP_LEARNING_MODELS narrative)
+
+- Implemented under apps/edge-agent/app/services/ as YOLOv8, Mask R-CNN,
+  SfM (OpenCV + optional Open3D), realtime video processor, calibrated measurement helpers.
+- HTTP: GET /v1/vision/ml-status, POST /v1/vision/yolo/detect, POST /v1/vision/maskrcnn/segment,
+  POST /v1/vision/yolo/skeleton-hint (stub bridge to skeleton viewers).
+
+Install heavyweight deps (avoid bloating minimal edge images unless needed):
+
+  pip install -r requirements.txt -r requirements-ml.txt
+
+Safety: DIY X-ray/CT kits are excluded by design — use multi-view RGB / thermal / ultrasonic per project charter.

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from .api import health_router, sessions_router
+from .api import health_router, sessions_router, vision_router
 
 app = FastAPI(
     title="Edge Observer Edge Agent",
@@ -19,6 +19,7 @@ app.add_middleware(
 
 app.include_router(health_router, tags=["health"])
 app.include_router(sessions_router, prefix="/v1/sessions", tags=["sessions"])
+app.include_router(vision_router, prefix="/v1/vision", tags=["vision"])
 
 
 if __name__ == "__main__":

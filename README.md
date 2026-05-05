@@ -74,6 +74,17 @@ set PYTHONPATH=.
 python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8020
 ```
 
+**Edge agent — optional vision / deep learning** (YOLOv8, Mask R-CNN, SfM helpers; see `references/dl_models_on_edge_agent.txt`):
+
+```bash
+pip install -r requirements.txt -r requirements-ml.txt
+cd apps/edge-agent
+set PYTHONPATH=.
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8020
+```
+
+HTTP: `GET /v1/vision/ml-status`, `POST /v1/vision/yolo/detect`, `POST /v1/vision/maskrcnn/segment`, `POST /v1/vision/yolo/skeleton-hint`.
+
 Tests:
 
 ```bash

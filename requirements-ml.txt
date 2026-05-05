@@ -1,0 +1,13 @@
+# Optional vision / deep learning stack for edge-agent (install on top of requirements.txt).
+#   pip install -r requirements.txt -r requirements-ml.txt
+#
+# PyTorch wheels: choose CPU vs CUDA from https://pytorch.org/ if needed.
+
+torch>=2.1.0,<3
+torchvision>=0.16.0,<0.21
+numpy>=1.26.0
+opencv-python-headless>=4.8.0
+ultralytics>=8.0.0,<9
+scipy>=1.11.0
+# Optional — point cloud mesh & visualization (SfM helpers)
+open3d>=0.18.0; platform_machine != 'armv7l'
