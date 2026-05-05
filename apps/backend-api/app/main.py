@@ -1,10 +1,14 @@
 from contextlib import asynccontextmanager
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .api.v1 import api_router
 from .db.session import init_db
+from .integrations.legacy_mvp import register_legacy_mvp_routes
+
+load_dotenv()
 
 
 @asynccontextmanager
@@ -14,8 +18,9 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Edge Reader Backend API",
-    version="1.0.0",
+    title="Edge Reader Unified Backend",
+    description="Single server: /api/v1 (platform) + optional legacy MVP (/ingest, /analysis, /chat).",
+    version="1.1.0",
     openapi_url="/api/v1/openapi.json",
     lifespan=lifespan,
 )
@@ -29,6 +34,7 @@ app.add_middleware(
 )
 
 app.include_router(api_router)
+register_legacy_mvp_routes(app)
 
 
 if __name__ == "__main__":

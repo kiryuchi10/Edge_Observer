@@ -17,8 +17,9 @@ Edge-first experimental vision and auto-documentation platform for Raspberry Pi 
 ## Proposed Structure
 
 - `docs/`: architecture, contracts, roadmap, deployment
-- `apps/edge-agent`: on-device runtime for Pi
-- `apps/backend-api`: optional centralized processing/sync
+- `apps/edge-agent`: on-device runtime for Pi (separate process on the device; not merged into the cloud server)
+- `apps/backend-api`: **single unified backend** entry (`app.main`): `/api/v1/*` platform API plus optional legacy MVP routes (`/ingest`, `/analysis`, `/chat`, `/healthz`) mounted from `apps/backend`
+- `apps/backend`: legacy multimodal MVP package (still imported by unified server; can be split into `packages/` later)
 - `packages/vision-mapper`: reusable ROI/calibration utilities
 - `packages/event-engine`: trigger and event logic
 - `packages/doc-generator`: Markdown/JSON report generation
@@ -50,12 +51,27 @@ Current milestone: docs and repository restructuring baseline for Edge Observer 
 
 FastAPI service under `apps/backend-api` implements `/api/v1` routes from the integration prompts (devices, telemetry, commands, measurements, calibrations, CAD jobs, validation, spec documents).
 
-Run locally:
+Run locally (unified):
+
+```bash
+# from repository root (recommended)
+python scripts/start_unified_backend.py
+```
+
+Or:
 
 ```bash
 cd apps/backend-api
 set PYTHONPATH=.
 python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Edge agent (field device, separate port):
+
+```bash
+cd apps/edge-agent
+set PYTHONPATH=.
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8020
 ```
 
 Tests:
