@@ -28,6 +28,7 @@ checkpoints/
 # Docker
 docker/data/
 docker/volumes/
+apps/backend-api/data/
 
 # OS/IDE 불필요 파일
 .DS_Store

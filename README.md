@@ -45,3 +45,23 @@ See the docs package for the integration plan:
 ## Status
 
 Current milestone: docs and repository restructuring baseline for Edge Observer MVP.
+
+## Backend API (device registry + telemetry + validation gates)
+
+FastAPI service under `apps/backend-api` implements `/api/v1` routes from the integration prompts (devices, telemetry, commands, measurements, calibrations, CAD jobs, validation, spec documents).
+
+Run locally:
+
+```bash
+cd apps/backend-api
+set PYTHONPATH=.
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+Tests:
+
+```bash
+cd apps/backend-api
+set PYTHONPATH=.
+python -m pytest tests -q
+```
