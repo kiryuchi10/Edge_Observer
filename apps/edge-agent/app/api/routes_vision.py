@@ -13,6 +13,7 @@ from ..services.maskrcnn_segmentation_service import (
     MaskRCNNService,
     maskrcnn_backend_available,
 )
+from ..services.mongo_inference_store import MongoInferenceStore
 from ..services.sfm_3d_reconstruction_service import open3d_available, sfm_opencv_available
 from ..services.yolo_detection_service import YOLODetectionService, yolo_backend_available
 
@@ -22,6 +23,7 @@ _yolo_lock = threading.Lock()
 _mask_lock = threading.Lock()
 _yolo_svc: Optional[YOLODetectionService] = None
 _mask_svc: Optional[MaskRCNNService] = None
+_mongo_store = MongoInferenceStore()
 
 
 def _decode_upload(file: UploadFile) -> np.ndarray:
@@ -165,3 +167,49 @@ async def yolo_skeleton_hint(
     yolo = _get_yolo()
     dets = yolo.detect_objects(rgb, confidence_threshold=conf)
     return _detections_to_skeleton_stub(dets)
+
+
+@router.get("/mongo/health")
+async def mongo_health() -> dict:
+    try:
+        return _mongo_store.health()
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=f"Mongo unavailable: {e}") from e
+
+
+@router.post("/mongo/inference", response_model=vs.SaveInferenceResponse)
+async def save_inference(payload: vs.SaveInferenceRequest) -> vs.SaveInferenceResponse:
+    try:
+        inserted_id = _mongo_store.save(payload.model_dump())
+        return vs.SaveInferenceResponse(id=inserted_id, saved=True)
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=f"Mongo save failed: {e}") from e
+
+
+@router.get("/mongo/inference", response_model=list[vs.InferenceRecord])
+async def list_inference(limit: int = 20) -> list[vs.InferenceRecord]:
+    try:
+        rows = _mongo_store.list_recent(limit=max(1, min(limit, 200)))
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=f"Mongo read failed: {e}") from e
+
+    out: list[vs.InferenceRecord] = []
+    for row in rows:
+        row["created_at"] = str(row.get("created_at")) if row.get("created_at") else None
+        row["updated_at"] = str(row.get("updated_at")) if row.get("updated_at") else None
+        out.append(vs.InferenceRecord(**row))
+    return out
+
+
+@router.patch(
+    "/mongo/inference/{record_id}/label",
+    response_model=vs.UpdateInferenceLabelResponse,
+)
+async def update_inference_label(
+    record_id: str, payload: vs.UpdateInferenceLabelRequest
+) -> vs.UpdateInferenceLabelResponse:
+    try:
+        ok = _mongo_store.update_label(record_id=record_id, new_label=payload.label)
+        return vs.UpdateInferenceLabelResponse(updated=ok)
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=f"Mongo update failed: {e}") from e

@@ -9,5 +9,6 @@ numpy>=1.26.0
 opencv-python-headless>=4.8.0
 ultralytics>=8.0.0,<9
 scipy>=1.11.0
+pymongo>=4.8.0
 # Optional — point cloud mesh & visualization (SfM helpers)
 open3d>=0.18.0; platform_machine != 'armv7l'

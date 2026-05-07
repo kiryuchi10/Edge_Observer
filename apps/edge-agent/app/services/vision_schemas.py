@@ -45,3 +45,34 @@ class SkeletonHintFromDetections(BaseModel):
     center_z: float = Field(..., description="Arbitrary visualization depth stub.")
     extents: tuple[float, float, float]
     joints: list[dict] = Field(default_factory=list)
+
+
+class SaveInferenceRequest(BaseModel):
+    source: str = Field(default="webcam")
+    model: str = Field(default="yolov8")
+    detections: list[DetectionOut] = Field(default_factory=list)
+    note: str | None = None
+
+
+class SaveInferenceResponse(BaseModel):
+    id: str
+    saved: bool = True
+
+
+class InferenceRecord(BaseModel):
+    id: str
+    source: str
+    model: str
+    detections: list[DetectionOut] = Field(default_factory=list)
+    note: str | None = None
+    manual_label: str | None = None
+    created_at: str | None = None
+    updated_at: str | None = None
+
+
+class UpdateInferenceLabelRequest(BaseModel):
+    label: str = Field(min_length=1)
+
+
+class UpdateInferenceLabelResponse(BaseModel):
+    updated: bool
