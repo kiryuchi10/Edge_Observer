@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Edge Observer — 웹캠 + 스켈레톤 스텁</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>관측 스켈레톤 (데모)</h1>
+        <p>백엔드 <code>/api/v1/demo/skeleton-demo</code> JSON → Three.js 와이어 + 조인트</p>
+      </header>
+      <div class="layout">
+        <div class="panel">
+          <h2>웹캠</h2>
+          <video id="cam" autoplay playsinline muted></video>
+          <p id="cam-status" class="muted"></p>
+        </div>
+        <div class="panel grow">
+          <h2>3D</h2>
+          <canvas id="c3d"></canvas>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

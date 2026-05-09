@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from .cad import router as cad_router
 from .calibrations import router as calibrations_router
 from .commands import router as commands_router
+from .demo import router as demo_router
 from .devices import router as devices_router
 from .health import router as health_router
 from .measurements import router as measurements_router
@@ -13,6 +14,7 @@ from .validation import router as validation_router
 api_router = APIRouter(prefix="/api/v1")
 
 api_router.include_router(health_router, tags=["health"])
+api_router.include_router(demo_router, prefix="/demo", tags=["demo"])
 api_router.include_router(devices_router, prefix="/devices", tags=["devices"])
 api_router.include_router(telemetry_router, prefix="/telemetry", tags=["telemetry"])
 api_router.include_router(commands_router, prefix="/commands", tags=["commands"])

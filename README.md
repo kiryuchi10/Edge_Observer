@@ -92,3 +92,13 @@ cd apps/backend-api
 set PYTHONPATH=.
 python -m pytest tests -q
 ```
+
+## Dashboard 문서 자동화 (Jinja2 XML)
+
+DB 관계(Device→Telemetry/Command, Measurement→CAD)를 파싱해 KPI/형상 XML 문서를 생성할 수 있습니다.
+
+```bash
+pip install -r requirements-dev.txt
+python scripts/generate_dashboard_docs.py list --limit 30
+python scripts/generate_dashboard_docs.py render --output docs/generated/kpi_shape_report.xml
+```

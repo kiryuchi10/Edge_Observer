@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EdgeObserverReport>
+  <Meta>
+    <GeneratedAt>{{ generated_at }}</GeneratedAt>
+    <DatabaseUrl>{{ database_url }}</DatabaseUrl>
+    <DeviceCount>{{ devices|length }}</DeviceCount>
+    <TelemetryCount>{{ telemetry_events|length }}</TelemetryCount>
+    <CommandCount>{{ commands|length }}</CommandCount>
+    <MeasurementCount>{{ measurement_jobs|length }}</MeasurementCount>
+    <CadJobCount>{{ cad_jobs|length }}</CadJobCount>
+    <ValidationCount>{{ validation_runs|length }}</ValidationCount>
+  </Meta>
+
+  <Devices>
+  {% for d in devices %}
+    <Device id="{{ d.id }}" name="{{ d.name }}" type="{{ d.device_type }}" status="{{ d.status }}">
+      <ConnectionUri>{{ d.connection_uri or "" }}</ConnectionUri>
+    </Device>
+  {% endfor %}
+  </Devices>
+
+  <TelemetryEvents>
+  {% for t in telemetry_events %}
+    <Telemetry id="{{ t.id }}" device_id="{{ t.device_id or '' }}" metric="{{ t.metric_name }}" value="{{ t.metric_value if t.metric_value is not none else '' }}" unit="{{ t.unit or '' }}" />
+  {% endfor %}
+  </TelemetryEvents>
+
+  <Commands>
+  {% for c in commands %}
+    <Command id="{{ c.id }}" target_device_id="{{ c.target_device_id or '' }}" type="{{ c.command_type }}" status="{{ c.status }}" />
+  {% endfor %}
+  </Commands>
+
+  <ShapeFeatures>
+  {% for m in measurement_jobs %}
+    <Measurement id="{{ m.id }}" source_type="{{ m.source_type }}" confidence="{{ m.confidence if m.confidence is not none else '' }}" status="{{ m.status }}">
+      <ImagePath>{{ m.image_path or '' }}</ImagePath>
+    </Measurement>
+  {% endfor %}
+  </ShapeFeatures>
+
+  <CadJobs>
+  {% for c in cad_jobs %}
+    <CadJob id="{{ c.id }}" measurement_job_id="{{ c.measurement_job_id or '' }}" shape_type="{{ c.shape_type or '' }}" status="{{ c.status }}">
+      <Export format="{{ c.export_format or '' }}">{{ c.export_path or '' }}</Export>
+    </CadJob>
+  {% endfor %}
+  </CadJobs>
+
+  <ValidationRuns>
+  {% for v in validation_runs %}
+    <Validation id="{{ v.id }}" run_type="{{ v.run_type }}" pass_fail="{{ v.pass_fail }}">
+      <ReportPath>{{ v.report_path or '' }}</ReportPath>
+    </Validation>
+  {% endfor %}
+  </ValidationRuns>
+
+  <SkeletonHints>
+  {% for s in skeleton_hints %}
+    <Skeleton source="{{ s.source }}" model="{{ s.model }}">
+      <Joint id="{{ s.joint_id }}" x="{{ s.x }}" y="{{ s.y }}" z="{{ s.z }}" />
+    </Skeleton>
+  {% endfor %}
+  </SkeletonHints>
+</EdgeObserverReport>
+
