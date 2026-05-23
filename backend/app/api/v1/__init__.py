@@ -7,6 +7,7 @@ from .demo import router as demo_router
 from .devices import router as devices_router
 from .gtm import router as gtm_router
 from .health import router as health_router
+from .mcp_bridge import router as mcp_router
 from .measurements import router as measurements_router
 from .spec_documents import router as spec_documents_router
 from .telemetry import router as telemetry_router
@@ -16,6 +17,7 @@ api_router = APIRouter(prefix="/api/v1")
 
 api_router.include_router(health_router, tags=["health"])
 api_router.include_router(gtm_router, prefix="/gtm", tags=["gtm"])
+api_router.include_router(mcp_router, prefix="/mcp", tags=["mcp"])
 api_router.include_router(demo_router, prefix="/demo", tags=["demo"])
 api_router.include_router(devices_router, prefix="/devices", tags=["devices"])
 api_router.include_router(telemetry_router, prefix="/telemetry", tags=["telemetry"])

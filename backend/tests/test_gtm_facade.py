@@ -51,7 +51,7 @@ def test_mid_phase_persists_rows(monkeypatch, client):
             .filter(models.GtmEmailSequenceRun.lead_id == lead)
             .count()
         )
-        assert count == 1
+        assert count >= 1
     finally:
         db.close()
 

@@ -23,5 +23,25 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("GTM_PHASE", "gtm_phase"),
     )
 
+    mcp_enabled: bool = Field(default=True, validation_alias=AliasChoices("MCP_ENABLED", "mcp_enabled"))
+    mcp_phase: Literal["early", "mid", "late"] = Field(
+        default="early",
+        validation_alias=AliasChoices("MCP_PHASE", "mcp_phase"),
+    )
+    mcp_protocol_version: str = Field(
+        default="2024-11-05",
+        validation_alias=AliasChoices("MCP_PROTOCOL_VERSION", "mcp_protocol_version"),
+    )
+    figma_api_token: str | None = Field(default=None, validation_alias=AliasChoices("FIGMA_API_TOKEN", "figma_api_token"))
+    figma_file_key: str | None = Field(default=None, validation_alias=AliasChoices("FIGMA_FILE_KEY", "figma_file_key"))
+    blender_executable_path: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("BLENDER_EXECUTABLE_PATH", "blender_executable_path"),
+    )
+    models_3d_dir: str = Field(
+        default=str(_DATA / "models_3d"),
+        validation_alias=AliasChoices("MODELS_3D_DIR", "models_3d_dir"),
+    )
+
 
 settings = Settings()

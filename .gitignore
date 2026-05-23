@@ -28,7 +28,6 @@ papers/
 # ================================
 *.md
 !README.md
-!docs/**/*.md
 
 # ================================
 # Python cache / virtual env

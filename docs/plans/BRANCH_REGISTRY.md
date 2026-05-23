@@ -28,7 +28,8 @@
 | `feature/smartinspect-files-15-cherrypick` | SmartInspect 문서 팩만 `master` 위에 cherry-pick | — | 완료 | Y | `docs/smartinspect-files15/*.md` (5파일) |
 | `feature/smartinspect-files-15-docs` | 동일/유사 문서 브랜치(이력 분기 가능) | — | 확인 필요 | Y | 위와 유사 문서 세트 |
 | `feature/smartinspect-files-17-docs` | `files (17).zip` — 다음 단계·스타트업·심화 구현 가이드 | — | 진행중 | Y | `docs/smartinspect-files17/*.md` (4파일 incl. README) |
-| `feature/smartinspect-gtm-phased-ops` | M2–6 GTM **단계형 코드** + 업무지시서 | [`SMARTINSPECT_GTM_WORK_ORDER.md`](SMARTINSPECT_GTM_WORK_ORDER.md) | 진행중 | Y | `backend/app/gtm/` early/mid/late, `POST /api/v1/gtm/*`, DB 스냅샷 모델 |
+| `feature/smartinspect-gtm-phased-ops` | GTM + **MCP/Figma/Blender** 단계형 코드·문서 | GTM·MCP 업무지시서 | 진행중 | Y | `backend/app/gtm/`, `backend/app/mcp/`, `POST /api/v1/gtm/*`, `POST /api/v1/mcp` |
+| `feature/smartinspect-mcp-figma-blender` | MCP·Figma·Blender 전용 분기(권장) | [`SMARTINSPECT_MCP_WORK_ORDER.md`](SMARTINSPECT_MCP_WORK_ORDER.md) | 진행중 | Y | `docs/smartinspect-mcp-figma-blender/`, `backend/app/mcp/` |
 | `feature/smartpick-integrated-dashboard-pack` | SmartPick 대시보드 통합 패키지 | — | 확인 필요 | 부분 | `frontend/smartpick-dashboard` 등 (브랜치 확인 후 기입) |
 | `feature/kpi-dashboard-entry-complete` | KPI 대시보드 진입/완료 | — | 확인 필요 | 부분 | `frontend/kpi-dashboard` 관련 |
 | `feature/kpi-dashboard-integrated-entry` | KPI 통합 진입 | — | 확인 필요 | 부분 | 위와 연계 |
@@ -47,6 +48,7 @@
 | 문서 | 용도 |
 |------|------|
 | [`SMARTINSPECT_GTM_WORK_ORDER.md`](SMARTINSPECT_GTM_WORK_ORDER.md) | GTM 초기·중기·말기 업무지시·파일 맵 |
+| [`SMARTINSPECT_MCP_WORK_ORDER.md`](SMARTINSPECT_MCP_WORK_ORDER.md) | MCP·Figma·Blender 초기·중기·말기 |
 | [`../smartinspect-month2-6-operations-guide.md`](../smartinspect-month2-6-operations-guide.md) | M2–6 운영·OKR |
 | [`../../planning/smartinspect_1year_weekly_branch_plan/README.md`](../../planning/smartinspect_1year_weekly_branch_plan/README.md) | 52주 브랜치·프롬프트 인덱스 |
 
@@ -78,6 +80,17 @@
 - [x] `SMARTINSPECT_REALTIME_WEBCAM_VISION.md`
 - [x] `SMARTINSPECT_WEBCAM_FRONTEND_COMPLETE.md`
 - [x] `SMARTINSPECT_REALTIME_FINAL_COMPLETE.md`
+
+### `feature/smartinspect-mcp-figma-blender` (현재 브랜치에 포함 가능)
+
+- [x] `docs/smartinspect-mcp-figma-blender/README.md`
+- [x] `docs/smartinspect-mcp-figma-blender/SMARTINSPECT_MCP_FIGMA_BLENDER.md`
+- [x] `docs/plans/SMARTINSPECT_MCP_WORK_ORDER.md`
+- [x] `backend/app/mcp/` (registry, handlers, mid audit, late figma/blender)
+- [x] `backend/app/api/v1/mcp_bridge.py`
+- [x] `backend/app/db/models.py` — `McpCallLog`
+- [x] `.env.example`
+- [x] `backend/tests/test_mcp_early.py`
 
 ### `feature/smartinspect-gtm-phased-ops`
 

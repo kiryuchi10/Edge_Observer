@@ -139,6 +139,19 @@ class GtmEmailSequenceRun(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
 
 
+class McpCallLog(Base):
+    """Audit log for MCP JSON-RPC calls (mid+)."""
+
+    __tablename__ = "mcp_call_logs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    method: Mapped[str] = mapped_column(String(128), nullable=False, index=True)
+    params_json: Mapped[str] = mapped_column(Text, nullable=False)
+    result_json: Mapped[str] = mapped_column(Text, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="unknown")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+
+
 class GtmPricingExperimentSnapshot(Base):
     """Stored pricing preview inputs/outputs (mid+)."""
 
