@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EdgeObserverReport>
+  <Meta>
+    <GeneratedAt>2026-05-07T17:04:49.128607+00:00</GeneratedAt>
+    <DatabaseUrl>sqlite:///C:\Users\user\Documents\GitHub\edge_reader\apps\backend-api\data\backend.db</DatabaseUrl>
+    <DeviceCount>0</DeviceCount>
+    <TelemetryCount>0</TelemetryCount>
+    <CommandCount>0</CommandCount>
+    <MeasurementCount>0</MeasurementCount>
+    <CadJobCount>0</CadJobCount>
+    <ValidationCount>0</ValidationCount>
+  </Meta>
+
+  <Devices>
+  
+  </Devices>
+
+  <TelemetryEvents>
+  
+  </TelemetryEvents>
+
+  <Commands>
+  
+  </Commands>
+
+  <ShapeFeatures>
+  
+  </ShapeFeatures>
+
+  <CadJobs>
+  
+  </CadJobs>
+
+  <ValidationRuns>
+  
+  </ValidationRuns>
+
+  <SkeletonHints>
+  
+  </SkeletonHints>
+</EdgeObserverReport>

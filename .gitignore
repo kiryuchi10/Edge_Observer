@@ -1,34 +1,108 @@
-# 보안/환경변수
+# ================================
+# Security / environment
+# ================================
 .env
 .env.*
-!env.example  # 예시 파일은 포함
+!.env.example
+!env.example
 
-# 캐시/빌드 파일
+# ================================
+# Data
+# ================================
+data/
+datasets/
+papers/
+*.csv
+*.tsv
+*.parquet
+*.h5
+*.hdf5
+*.pkl
+*.joblib
+*.zip
+*.tar
+*.gz
+*.7z
+# ================================
+# Markdown policy
+# ================================
+*.md
+!README.md
+!docs/**/*.md
+
+# ================================
+# Python cache / virtual env
+# ================================
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-*.log
-*.tmp
-
-# 가상환경
 .venv/
 venv/
 env/
 
-# 데이터/출력 폴더
+# ================================
+# Node / frontend build
+# ================================
+node_modules/
+dist/
+build/
+.vite/
+.next/
+coverage/
+
+# ================================
+# Logs / temp
+# ================================
+*.log
+*.tmp
 logs/
-papers/
 outputs/
 checkpoints/
 
-# Docker
+# ================================
+# Data / large files
+# ================================
+data/
+datasets/
+papers/
+*.csv
+*.tsv
+*.parquet
+*.h5
+*.hdf5
+*.pkl
+*.joblib
+*.zip
+*.tar
+*.gz
+*.7z
+
+# ================================
+# Docker volumes / local data
+# ================================
 docker/data/
 docker/volumes/
+apps/backend-api/data/
 
-# OS/IDE 불필요 파일
+# Block noisy root-level run/test scripts (keep backend pytest tree)
+# ================================
+*run*.py
+*test*.py
+!backend/tests/**/*.py
+!backend/legacy/tests/**/*.py
+*run*.js
+*test*.js
+*run*.jsx
+*test*.jsx
+
+# ================================
+# OS / IDE
+# ================================
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 *.swp
+*.ps1
+*.sh
