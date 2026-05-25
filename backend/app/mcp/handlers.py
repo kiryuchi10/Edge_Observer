@@ -72,7 +72,6 @@ async def blender_export_3d(
 
 
 async def blender_get_version() -> dict[str, Any]:
-    """Get Blender version information."""
     if settings.mcp_phase == "late" and settings.blender_executable_path:
         from .late.blender import get_blender_version
 
@@ -81,6 +80,21 @@ async def blender_get_version() -> dict[str, Any]:
         "blender/get-version",
         "Set MCP_PHASE=late and BLENDER_EXECUTABLE_PATH for Blender version check.",
     )
+
+
+async def mesh_stitch_views(view_clouds: list[dict[str, Any]]) -> dict[str, Any]:
+    """Stitch multiple view pointclouds using simplified ICP demo."""
+    from apps.edge_agent.app.services.mesh_stitch import stitch_views
+
+    return stitch_views(view_clouds)
+
+
+async def mesh_generate_demo(n_views: int = 3, points_per_view: int = 150) -> dict[str, Any]:
+    """Generate synthetic views for mesh stitching demo."""
+    from apps.edge_agent.app.services.mesh_stitch import generate_demo_views
+
+    views = generate_demo_views(n=n_views, points_per_view=points_per_view)
+    return {"status": "success", "views": views}
 
 
 async def filesystem_save_file(path: str, content_base64: str | None = None) -> dict[str, Any]:
@@ -96,6 +110,8 @@ def register_default_handlers(registry: McpRegistry) -> None:
     registry.register("figma/export-image", figma_export_image)
     registry.register("blender/export-3d", blender_export_3d)
     registry.register("blender/get-version", blender_get_version)
+    registry.register("mesh/stitch-views", mesh_stitch_views)
+    registry.register("mesh/generate-demo", mesh_generate_demo)
     registry.register("filesystem/save-file", filesystem_save_file)
     registry.register("database/log-result", database_log_result)
     logger.info("MCP handlers registered (%s)", settings.mcp_phase)

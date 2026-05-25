@@ -22,8 +22,8 @@ def register_legacy_mvp_routes(app: FastAPI) -> bool:
     """
     Returns True if legacy routes were registered, False if import failed.
     """
-    # app/integrations/legacy_mvp.py -> parents[4] = repository root (edge_reader)
-    repo_root = Path(__file__).resolve().parents[4]
+    # app/integrations/legacy_mvp.py -> parents[3] = edge_reader repo root
+    repo_root = Path(__file__).resolve().parents[3]
     root_str = str(repo_root)
     if root_str not in sys.path:
         sys.path.insert(0, root_str)

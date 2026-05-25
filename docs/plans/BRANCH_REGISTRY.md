@@ -28,6 +28,7 @@
 | `feature/smartinspect-files-15-cherrypick` | SmartInspect 문서 팩만 `master` 위에 cherry-pick | — | 완료 | Y | `docs/smartinspect-files15/*.md` (5파일) |
 | `feature/smartinspect-files-15-docs` | 동일/유사 문서 브랜치(이력 분기 가능) | — | 확인 필요 | Y | 위와 유사 문서 세트 |
 | `feature/smartinspect-files-17-docs` | `files (17).zip` — 다음 단계·스타트업·심화 구현 가이드 | — | 진행중 | Y | `docs/smartinspect-files17/*.md` (4파일 incl. README) |
+| `feature/zip-apps-webcam3d-stitch-mcp` | ZIP 4종 통합: Webcam3D MCP 대시보드 + panorama stitch + StabStitch2 ref | [`ZIP_APPS_WEBCAM3D_BRANCH_PLAN.md`](ZIP_APPS_WEBCAM3D_BRANCH_PLAN.md) | 진행중 | Y | `apps/webcam3d-backend`, `frontend/webcam3d-dashboard`, `apps/webcam3d-mcp-server`, `vendor/multi-camera-stitching`, `imports/zip-sources/` |
 | `feature/smartinspect-gtm-phased-ops` | GTM + **MCP/Figma/Blender** 단계형 코드·문서 | GTM·MCP 업무지시서 | 진행중 | Y | `backend/app/gtm/`, `backend/app/mcp/`, `POST /api/v1/gtm/*`, `POST /api/v1/mcp` |
 | `feature/smartinspect-mcp-figma-blender` | MCP·Figma·Blender 전용 분기(권장) | [`SMARTINSPECT_MCP_WORK_ORDER.md`](SMARTINSPECT_MCP_WORK_ORDER.md) | 진행중 | Y | `docs/smartinspect-mcp-figma-blender/`, `backend/app/mcp/` |
 | `feature/smartpick-integrated-dashboard-pack` | SmartPick 대시보드 통합 패키지 | — | 확인 필요 | 부분 | `frontend/smartpick-dashboard` 등 (브랜치 확인 후 기입) |

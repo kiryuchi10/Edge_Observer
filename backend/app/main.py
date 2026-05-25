@@ -37,6 +37,19 @@ app.include_router(api_router)
 register_legacy_mvp_routes(app)
 
 
+@app.get("/", include_in_schema=False)
+async def root() -> dict[str, str]:
+    return {
+        "service": "edge-reader-unified",
+        "docs": "/docs",
+        "health": "/api/v1/health",
+        "platform": "/api/v1/devices",
+        "gtm": "/api/v1/gtm/email-sequences/preview",
+        "mcp": "/api/v1/mcp/capabilities",
+        "demo": "/api/v1/demo/skeleton-demo",
+    }
+
+
 if __name__ == "__main__":
     import uvicorn
 

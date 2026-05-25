@@ -3,8 +3,6 @@
 # ================================
 .env
 .env.*
-!.env.example
-!env.example
 
 # ================================
 # Data
@@ -28,6 +26,7 @@ papers/
 # ================================
 *.md
 !README.md
+
 
 # ================================
 # Python cache / virtual env
@@ -83,6 +82,12 @@ papers/
 docker/data/
 docker/volumes/
 apps/backend-api/data/
+apps/webcam3d-backend/uploads/
+apps/webcam3d-backend/frames/
+apps/webcam3d-backend/meshes/
+apps/webcam3d-backend/models/
+apps/webcam3d-backend/face_mesh_training/
+apps/webcam3d-backend/logs/
 
 # Block noisy root-level run/test scripts (keep backend pytest tree)
 # ================================
@@ -104,4 +109,8 @@ Thumbs.db
 .idea/
 *.swp
 *.ps1
+!scripts/start_zip_apps_stack.ps1
+!scripts/start_webcam3d_demo.ps1
+!scripts/start_realtime_vision.ps1
+!scripts/demo_walkthrough.ps1
 *.sh
