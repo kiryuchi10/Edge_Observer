@@ -8,6 +8,7 @@ import MetricsPanel from "../components/MetricsPanel";
 import LogPanel from "../components/LogPanel";
 import MeshViewer3D from "../components/MeshViewer3D";
 import FaceMeshOverlayPage from "./FaceMeshOverlayPage";
+import BackendStatusBanner from "../components/BackendStatusBanner";
 import { usePipelineStore } from "../store/pipelineStore";
 import { useWebSocket } from "../hooks/useWebSocket";
 
@@ -63,6 +64,7 @@ export default function Dashboard() {
             <p>Project: {projectId || "none"}</p>
           </div>
         </header>
+        <BackendStatusBanner />
         {main}
       </main>
     </div>

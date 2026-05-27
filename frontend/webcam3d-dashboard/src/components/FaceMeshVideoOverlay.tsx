@@ -86,6 +86,8 @@ export default function FaceMeshVideoOverlay() {
   const [selectable, setSelectable] = useState(FACE_OVERLAY_DEFAULTS.selectable);
   const [landmarks] = useState(DEMO_FACE_POINTS);
   const [building, setBuilding] = useState(false);
+  const [refineInBlender, setRefineInBlender] = useState(true);
+  const [lastObjectId, setLastObjectId] = useState<string | null>(null);
   const { addLog, projectId, videoId, setProjectId, setMeshUrl, setDownloadUrls, setMetrics, setStatus } = usePipelineStore();
   const selection = useSelectablePolygons();
 
@@ -105,10 +107,14 @@ export default function FaceMeshVideoOverlay() {
         projectId,
         videoId,
         saveTrainingSample,
+        refineInBlender,
+        exportFormat: "glb",
       });
       setProjectId(r.project_id);
+      setLastObjectId(r.object_id);
       setDownloadUrls(r.files);
-      setMeshUrl(fullUrl(r.files.obj || r.files.stl));
+      const preview = r.files.glb || r.files.obj || r.files.stl;
+      setMeshUrl(fullUrl(preview));
       setMetrics({
         vertex_count: r.metrics.vertex_count,
         triangle_count: r.metrics.triangle_count,
@@ -119,9 +125,22 @@ export default function FaceMeshVideoOverlay() {
       if (r.training_sample_id) {
         addLog(`Training sample saved: ${r.training_sample_id}`);
       }
+      if (r.blender?.status === "success") {
+        addLog("Blender refine complete (GLB exported).");
+      } else if (refineInBlender && r.blender?.status === "skipped") {
+        addLog(r.blender.message || "Blender not found — Open3D OBJ only.", "warning");
+      } else if (refineInBlender && r.blender?.status === "error") {
+        addLog(r.blender.message || "Blender refine failed", "error");
+      }
     } catch (e: any) {
       const detail = e?.response?.data?.detail;
-      addLog(typeof detail === "string" ? detail : e?.message || "Face mesh build failed", "error");
+      const isNetwork = !e?.response && (e?.code === "ERR_NETWORK" || e?.message?.includes("Network"));
+      const msg = isNetwork
+        ? "Backend :8010 offline. In repo root run: .\\scripts\\start_webcam3d_demo.ps1"
+        : typeof detail === "string"
+          ? detail
+          : e?.message || "Face mesh build failed";
+      addLog(msg, "error");
       setStatus("error");
     } finally {
       setBuilding(false);
@@ -290,6 +309,11 @@ export default function FaceMeshVideoOverlay() {
           <label className="flex items-center justify-between gap-3 text-sm text-slate-300">
             Face labels
             <input type="checkbox" checked={showLabels} onChange={(e) => setShowLabels(e.target.checked)} />
+          </label>
+
+          <label className="flex items-center justify-between gap-3 text-sm text-slate-300">
+            Refine in Blender (headless GLB)
+            <input type="checkbox" checked={refineInBlender} onChange={(e) => setRefineInBlender(e.target.checked)} />
           </label>
 
           <div className="rounded-xl bg-slate-900 p-3 text-sm text-slate-300">

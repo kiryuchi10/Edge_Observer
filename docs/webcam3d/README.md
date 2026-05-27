@@ -64,4 +64,16 @@ upload/record video → extract frames → SIFT/ORB matching → Essential Matri
 
 ## Included docs
 
-See `docs/MCP_3D_MODELING_COMMANDS.md` for command syntax and MCP server instructions.
+- [MCP commands](./MCP_3D_MODELING_COMMANDS.md)
+- [Face mesh overlay](./FACE_MESH_OVERLAY_SELECTION.md)
+- [Blender + Figma MCP integration](./INTEGRATION_BLENDER_FIGMA_MCP.md)
+- Quality / SOP / TDS: `docs/Quality_Manual_Webcam3D_MCP.md` 등 (repo `docs/`)
+
+## Current paths (this branch)
+
+| Service | Port | Path |
+|---------|------|------|
+| Webcam3D backend | 8010 | `apps/webcam3d-backend` |
+| Dashboard | 5173 | `frontend/webcam3d-dashboard` |
+| Unified MCP + mesh-stitch | 8000 | `backend/app` |
+| Blender | — | `C:\Program Files\Blender Foundation\Blender 4.5\blender-launcher.exe` |

@@ -48,7 +48,7 @@ Write-Host ""
 Write-Host "=== Webcam3D Dashboard ===" -ForegroundColor Cyan
 Write-Host "  UI       : http://127.0.0.1:5173/"
 Write-Host "  API      : http://127.0.0.1:8010/api/health"
-Write-Host "  Modeling : POST /api/modeling/command"
+Write-Host "  Face mesh: POST /api/face-mesh/build-from-selection (needs :8010 only, not :8000)"
 Write-Host "  Docs     : docs\webcam3d\MCP_3D_MODELING_COMMANDS.md"
 Write-Host ""
 Write-Host "Commands: make circle radius 2 | make cube size 1.5 | make sphere radius 1"

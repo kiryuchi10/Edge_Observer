@@ -4,6 +4,20 @@ import axios from "axios";
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 export const api = axios.create({ baseURL: API_BASE_URL, timeout: 120000 });
 
+export async function checkApiHealth(): Promise<{ ok: boolean; message: string }> {
+  try {
+    const res = await api.get("/api/health", { timeout: 5000 });
+    if (res.data?.status === "ok") return { ok: true, message: "API :8010 connected" };
+    return { ok: false, message: "API health unexpected response" };
+  } catch {
+    return {
+      ok: false,
+      message:
+        "Cannot reach webcam3d-backend on :8010. Run: .\\scripts\\start_webcam3d_demo.ps1 (Face Mesh does not use :8000)",
+    };
+  }
+}
+
 export type UploadResponse = { video_id: string; filename: string; saved_path: string };
 export type ReconstructResponse = {
   video_id: string;
@@ -72,6 +86,7 @@ export async function uploadModel(file: File, projectId?: string | null) {
 export type FaceMeshBuildResponse = ModelingResponse & {
   built_regions: string[];
   training_sample_id: string | null;
+  blender?: { status: string; message?: string; files?: Record<string, string> };
 };
 
 export async function buildFaceMeshFromSelection(params: {
@@ -81,6 +96,8 @@ export async function buildFaceMeshFromSelection(params: {
   projectId?: string | null;
   videoId?: string | null;
   saveTrainingSample?: boolean;
+  refineInBlender?: boolean;
+  exportFormat?: string;
 }): Promise<FaceMeshBuildResponse> {
   const res = await api.post("/api/face-mesh/build-from-selection", {
     landmarks: params.landmarks,
@@ -89,6 +106,17 @@ export async function buildFaceMeshFromSelection(params: {
     project_id: params.projectId || undefined,
     video_id: params.videoId || undefined,
     save_training_sample: params.saveTrainingSample ?? false,
+    refine_in_blender: params.refineInBlender ?? false,
+    export_format: params.exportFormat || "glb",
+  });
+  return res.data;
+}
+
+export async function refineMeshInBlender(projectId: string, objectId: string, exportFormat = "glb") {
+  const res = await api.post("/api/face-mesh/refine-blender", {
+    project_id: projectId,
+    object_id: objectId,
+    export_format: exportFormat,
   });
   return res.data;
 }

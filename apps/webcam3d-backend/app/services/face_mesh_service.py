@@ -163,6 +163,20 @@ def build_face_mesh_from_selection(
             "source": "interactive_selection",
         })
 
+    blender_result = None
+    if refine_in_blender:
+        from app.services.blender_service import refine_project_mesh
+        blender_result = refine_project_mesh(pid, object_id, export_format=export_format)
+        if blender_result.get("status") == "success" and blender_result.get("files"):
+            files = {**files, **blender_result["files"]}
+
+    notes = [
+        "2D selected polygons extruded into lightweight 3D patches.",
+        "Save training samples to train an auto face-mesh model later.",
+    ]
+    if refine_in_blender:
+        notes.append("Blender headless refine attempted (smooth + decimate).")
+
     return {
         "project_id": pid,
         "object_id": object_id,
@@ -172,8 +186,6 @@ def build_face_mesh_from_selection(
         "metrics": _metric(mesh),
         "built_regions": built_regions,
         "training_sample_id": sample_id,
-        "notes": [
-            "2D selected polygons extruded into lightweight 3D patches.",
-            "Save training samples to train an auto face-mesh model later.",
-        ],
+        "blender": blender_result,
+        "notes": notes,
     }

@@ -10,7 +10,7 @@ from apps.edge_agent.app.services.mesh_stitch import (
     generate_demo_views,
 )
 
-router = APIRouter(prefix="/api/v1/mesh-stitch", tags=["mesh-stitch"])
+router = APIRouter(tags=["mesh-stitch"])
 
 
 class ViewCloudInput(BaseModel):
@@ -23,6 +23,7 @@ class StitchRequest(BaseModel):
     views: list[ViewCloudInput] = Field(..., min_length=2)
     output_filename: str = Field(default="stitched_mesh")
     export_format: str = Field(default="glb")
+    blender_path: str | None = None
 
 
 class ProcessRequest(BaseModel):

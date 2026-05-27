@@ -465,6 +465,29 @@ class MeshPipeline:
 # Public API
 # ─────────────────────────────────────────────────────────────────────────────
 
+
+def generate_demo_views(n: int = 3, points_per_view: int = 500) -> list[dict[str, Any]]:
+    """Synthetic multi-view point clouds for /api/v1/mesh-stitch/demo (no sensors)."""
+    rng = random.Random(42)
+    views: list[dict[str, Any]] = []
+    for i in range(max(2, min(n, 8))):
+        offset = np.array([i * 0.05, 0.02 * (-1 if i % 2 else 1), -i * 0.02])
+        pts_list: list[list[float]] = []
+        for _ in range(max(100, min(points_per_view, 5000))):
+            v = np.array([rng.gauss(0.0, 0.35), rng.gauss(0.0, 0.35), rng.gauss(0.0, 0.35)])
+            norm = np.linalg.norm(v) + 1e-8
+            v = (v / norm) * 0.52 + offset
+            pts_list.append([float(v[0]), float(v[1]), float(v[2])])
+        views.append(
+            {
+                "view_id": f"view_{i}",
+                "vertices": pts_list,
+                "color": [min(255, 80 + i * 50), 140, min(255, 200 - i * 30)],
+            }
+        )
+    return views
+
+
 def process_views(view_clouds: list[dict[str, Any]], **kwargs) -> dict[str, Any]:
     """Main entry point for mesh pipeline."""
     try:
