@@ -1,0 +1,694 @@
+
+<style>
+  :root {
+    --mono: 'Courier New', Courier, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--color-background-tertiary); }
+
+  .app { display: flex; flex-direction: column; gap: 0; min-height: 600px; font-family: var(--font-sans); }
+
+  /* Header */
+  .header {
+    background: var(--color-background-primary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .header-left { display: flex; align-items: center; gap: 10px; }
+  .header-logo {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--color-background-info);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .header-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .header-sub { font-size: 12px; color: var(--color-text-secondary); }
+  .health-badge {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 12px; padding: 4px 8px;
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-success);
+    color: var(--color-text-success);
+  }
+  .health-badge.error { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .health-badge.loading { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* Nav */
+  .nav {
+    background: var(--color-background-primary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    padding: 0 20px;
+    display: flex; gap: 0;
+  }
+  .nav-btn {
+    padding: 9px 14px; font-size: 13px;
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--color-text-secondary); cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-btn:hover { color: var(--color-text-primary); }
+  .nav-btn.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); }
+
+  /* Main */
+  .main { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+  /* Metric cards row */
+  .metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+  .metric-card {
+    background: var(--color-background-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 12px 14px;
+  }
+  .metric-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .metric-value { font-size: 22px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+  .metric-value.success { color: var(--color-text-success); }
+  .metric-value.danger { color: var(--color-text-danger); }
+  .metric-value.warning { color: var(--color-text-warning); }
+  .metric-value.info { color: var(--color-text-info); }
+
+  /* Card */
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 7px; }
+
+  /* New job form */
+  .form-row { display: flex; gap: 8px; padding: 12px 16px; align-items: flex-end; flex-wrap: wrap; }
+  .form-field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 120px; }
+  .form-field label { font-size: 11px; color: var(--color-text-secondary); }
+  .form-field input, .form-field textarea {
+    font-size: 12px; padding: 6px 9px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-secondary);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    resize: none;
+  }
+  .submit-btn {
+    padding: 6px 14px; font-size: 12px;
+    background: var(--color-text-primary); color: var(--color-background-primary);
+    border: none; border-radius: var(--border-radius-md); cursor: pointer;
+    font-family: var(--font-sans); white-space: nowrap;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .submit-btn:hover { opacity: 0.85; }
+  .submit-btn:disabled { opacity: 0.45; cursor: default; }
+
+  /* Jobs table */
+  .jobs-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .jobs-table th {
+    padding: 8px 12px; text-align: left;
+    font-size: 11px; font-weight: 500; color: var(--color-text-secondary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    background: var(--color-background-secondary);
+  }
+  .jobs-table td {
+    padding: 9px 12px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    color: var(--color-text-primary);
+    vertical-align: middle;
+  }
+  .jobs-table tr:last-child td { border-bottom: none; }
+  .jobs-table tr:hover td { background: var(--color-background-secondary); }
+  .jobs-table tr.selected td { background: var(--color-background-info); }
+
+  /* Status badge */
+  .status {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 500;
+  }
+  .status.queued { background: var(--color-background-warning); color: var(--color-text-warning); }
+  .status.running { background: var(--color-background-info); color: var(--color-text-info); }
+  .status.completed { background: var(--color-background-success); color: var(--color-text-success); }
+  .status.failed { background: var(--color-background-danger); color: var(--color-text-danger); }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .status.running .status-dot { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+  /* Log pane */
+  .log-pane {
+    background: var(--color-background-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 10px 14px;
+    height: 180px;
+    overflow-y: auto;
+    line-height: 1.6;
+    color: var(--color-text-secondary);
+  }
+  .log-line.error { color: var(--color-text-danger); }
+  .log-line.warn  { color: var(--color-text-warning); }
+  .log-line.ok    { color: var(--color-text-success); }
+  .log-empty { color: var(--color-text-tertiary); font-style: italic; font-family: var(--font-sans); font-size: 12px; padding: 20px 0; text-align: center; }
+
+  /* Two-col layout */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* Action row */
+  .action-row { display: flex; gap: 8px; padding: 10px 16px; flex-wrap: wrap; align-items: center; }
+  .action-btn {
+    font-size: 12px; padding: 5px 12px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: var(--color-background-primary);
+    color: var(--color-text-primary);
+    cursor: pointer; font-family: var(--font-sans);
+    display: flex; align-items: center; gap: 5px;
+    transition: background 0.1s;
+  }
+  .action-btn:hover { background: var(--color-background-secondary); }
+  .action-btn:disabled { opacity: 0.4; cursor: default; }
+  .action-btn.primary { background: var(--color-text-primary); color: var(--color-background-primary); border-color: transparent; }
+  .action-btn.primary:hover { opacity: 0.85; background: var(--color-text-primary); }
+  .spacer { flex: 1; }
+  .refresh-label { font-size: 11px; color: var(--color-text-tertiary); }
+
+  /* Metrics detail */
+  .metrics-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .metric-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 16px;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    font-size: 12px;
+  }
+  .metric-row:nth-child(even) { background: var(--color-background-secondary); }
+  .metric-row-label { color: var(--color-text-secondary); }
+  .metric-row-value { font-weight: 500; color: var(--color-text-primary); }
+  .metric-row-value.ok { color: var(--color-text-success); }
+  .metric-row-value.warn { color: var(--color-text-warning); }
+  .metric-row-value.err { color: var(--color-text-danger); }
+
+  /* Empty state */
+  .empty-state { padding: 32px; text-align: center; color: var(--color-text-tertiary); font-size: 13px; }
+
+  /* Tabs */
+  .tab-row { display: flex; gap: 0; padding: 0 16px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .tab-btn {
+    padding: 7px 12px; font-size: 12px; background: none; border: none;
+    border-bottom: 2px solid transparent; color: var(--color-text-secondary);
+    cursor: pointer; font-family: var(--font-sans);
+  }
+  .tab-btn.active { color: var(--color-text-primary); border-bottom-color: var(--color-text-primary); }
+
+  /* Job ID chip */
+  .id-chip {
+    font-family: var(--font-mono); font-size: 10px;
+    background: var(--color-background-secondary);
+    padding: 2px 5px; border-radius: 4px;
+    color: var(--color-text-secondary);
+  }
+
+  .spin { animation: spin 1s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<h2 class="sr-only">NeuralRecon Dashboard – reconstruction job management and monitoring</h2>
+
+<div class="app" id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-logo">
+        <i class="ti ti-3d-cube-sphere" style="font-size:16px;color:var(--color-text-info)" aria-hidden="true"></i>
+      </div>
+      <div>
+        <div class="header-title">NeuralRecon Dashboard</div>
+        <div class="header-sub">3D reconstruction pipeline control</div>
+      </div>
+    </div>
+    <div id="health-badge" class="health-badge loading">
+      <span class="dot"></span>
+      <span id="health-text">checking...</span>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav">
+    <button class="nav-btn active" id="nav-jobs" onclick="switchTab('jobs')">
+      <i class="ti ti-list" aria-hidden="true"></i> Jobs
+    </button>
+    <button class="nav-btn" id="nav-detail" onclick="switchTab('detail')">
+      <i class="ti ti-file-text" aria-hidden="true"></i> Detail & Logs
+    </button>
+    <button class="nav-btn" id="nav-new" onclick="switchTab('new')">
+      <i class="ti ti-plus" aria-hidden="true"></i> New Job
+    </button>
+    <button class="nav-btn" id="nav-arch" onclick="switchTab('arch')">
+      <i class="ti ti-topology-star" aria-hidden="true"></i> Architecture
+    </button>
+  </div>
+
+  <!-- Main -->
+  <div class="main" id="main-content"><!-- injected by JS --></div>
+
+</div>
+
+<script>
+const API = window.location.origin || 'http://127.0.0.1:8000';
+
+let state = {
+  tab: 'jobs',
+  jobs: [],
+  selectedJobId: null,
+  jobLogs: [],
+  jobMetrics: null,
+  health: null,
+  loading: false,
+  logsLoading: false,
+  metricsLoading: false,
+  detailTab: 'logs',
+  pollingInterval: null,
+};
+
+// ── API helpers ───────────────────────────────────────────────────
+async function apiFetch(path, opts = {}) {
+  try {
+    const r = await fetch(API + path, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    if (r.status === 204) return null;
+    return r.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+async function fetchHealth() {
+  const data = await apiFetch('/api/health');
+  state.health = data;
+  const badge = document.getElementById('health-badge');
+  const txt = document.getElementById('health-text');
+  if (data) {
+    badge.className = 'health-badge';
+    txt.textContent = data.status === 'ok' ? 'backend ok' : 'degraded';
+  } else {
+    badge.className = 'health-badge error';
+    txt.textContent = 'offline';
+  }
+}
+
+async function fetchJobs() {
+  const data = await apiFetch('/api/jobs');
+  if (data) state.jobs = data;
+  return state.jobs;
+}
+
+async function fetchJobLogs(jobId) {
+  const data = await apiFetch(`/api/jobs/${jobId}/logs`);
+  if (data) state.jobLogs = data.lines || [];
+}
+
+async function fetchJobMetrics(jobId) {
+  const data = await apiFetch(`/api/jobs/${jobId}/metrics`);
+  if (data) state.jobMetrics = data;
+}
+
+async function createJob(payload) {
+  return apiFetch('/api/jobs', { method: 'POST', body: JSON.stringify(payload) });
+}
+
+function meshDownloadUrl(jobId) { return `${API}/api/jobs/${jobId}/mesh`; }
+
+// ── Computed aggregates ────────────────────────────────────────────
+function getAggregates() {
+  const jobs = state.jobs;
+  return {
+    total: jobs.length,
+    running: jobs.filter(j => j.status === 'running').length,
+    completed: jobs.filter(j => j.status === 'completed').length,
+    failed: jobs.filter(j => j.status === 'failed').length,
+    queued: jobs.filter(j => j.status === 'queued').length,
+    withMesh: jobs.filter(j => j.mesh_path).length,
+  };
+}
+
+// ── Render ─────────────────────────────────────────────────────────
+function fmtDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function fmtDuration(a, b) {
+  if (!a || !b) return '—';
+  const ms = new Date(b) - new Date(a);
+  if (ms < 0) return '—';
+  const s = Math.round(ms / 1000);
+  if (s < 60) return `${s}s`;
+  return `${Math.floor(s/60)}m ${s%60}s`;
+}
+
+function statusBadge(s) {
+  return `<span class="status ${s}"><span class="status-dot"></span>${s}</span>`;
+}
+
+function renderMetricsRow() {
+  const agg = getAggregates();
+  return `
+  <div class="metrics-row">
+    <div class="metric-card"><div class="metric-label">Total jobs</div><div class="metric-value">${agg.total}</div></div>
+    <div class="metric-card"><div class="metric-label">Running</div><div class="metric-value info">${agg.running}</div></div>
+    <div class="metric-card"><div class="metric-label">Completed</div><div class="metric-value success">${agg.completed}</div></div>
+    <div class="metric-card"><div class="metric-label">Failed</div><div class="metric-value${agg.failed > 0 ? ' danger' : ''}">${agg.failed}</div></div>
+    <div class="metric-card"><div class="metric-label">Queued</div><div class="metric-value${agg.queued > 0 ? ' warning' : ''}">${agg.queued}</div></div>
+    <div class="metric-card"><div class="metric-label">Meshes ready</div><div class="metric-value${agg.withMesh > 0 ? ' success' : ''}">${agg.withMesh}</div></div>
+  </div>`;
+}
+
+function renderJobsTable() {
+  if (!state.jobs.length) {
+    return `<div class="empty-state"><i class="ti ti-inbox" style="font-size:28px;display:block;margin-bottom:8px" aria-hidden="true"></i>No jobs yet. Create one using the New Job tab.</div>`;
+  }
+  const rows = state.jobs.map(j => {
+    const sel = state.selectedJobId === j.job_id ? ' selected' : '';
+    const dur = fmtDuration(j.started_at, j.finished_at);
+    const meshBtn = j.mesh_path
+      ? `<a href="${meshDownloadUrl(j.job_id)}" style="font-size:11px;color:var(--color-text-info);text-decoration:none;display:flex;align-items:center;gap:3px" target="_blank"><i class="ti ti-download" aria-hidden="true"></i>mesh</a>`
+      : `<span style="color:var(--color-text-tertiary);font-size:11px">—</span>`;
+    return `<tr class="${sel}" onclick="selectJob('${j.job_id}')" style="cursor:pointer">
+      <td><span class="id-chip">${j.job_id}</span></td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${j.name}">${j.name}</td>
+      <td>${statusBadge(j.status)}</td>
+      <td style="color:var(--color-text-secondary)">${fmtDate(j.created_at)}</td>
+      <td style="color:var(--color-text-secondary)">${dur}</td>
+      <td>${meshBtn}</td>
+    </tr>`;
+  }).join('');
+  return `
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="ti ti-list" aria-hidden="true"></i> Reconstruction jobs</span>
+      <button class="action-btn" onclick="refreshJobs()"><i class="ti ti-refresh" aria-hidden="true"></i> Refresh</button>
+    </div>
+    <table class="jobs-table">
+      <thead><tr>
+        <th>ID</th><th>Name</th><th>Status</th><th>Created</th><th>Duration</th><th>Output</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function renderJobsPage() {
+  return renderMetricsRow() + renderJobsTable();
+}
+
+function renderLogLines() {
+  if (state.logsLoading) return `<div class="log-empty"><span class="spin">↻</span> loading logs...</div>`;
+  if (!state.jobLogs.length) return `<div class="log-empty">No log output yet for this job.</div>`;
+  return state.jobLogs.map(line => {
+    const low = line.toLowerCase();
+    const cls = low.includes('error') || low.includes('exception') ? ' error'
+              : low.includes('warn') ? ' warn'
+              : (low.includes('success') || low.includes('completed') || low.includes('done')) ? ' ok'
+              : '';
+    const escaped = line.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return `<div class="log-line${cls}">${escaped}</div>`;
+  }).join('');
+}
+
+function renderMetricsDetail() {
+  if (state.metricsLoading) return `<div style="padding:20px;text-align:center;color:var(--color-text-tertiary)"><span class="spin">↻</span> loading...</div>`;
+  const m = state.jobMetrics;
+  if (!m) return `<div style="padding:20px;text-align:center;color:var(--color-text-tertiary)">Select a job to view metrics.</div>`;
+  const rows = [
+    ['Log lines',       m.log_lines,       ''],
+    ['Mesh available',  m.mesh_available ? 'yes' : 'no', m.mesh_available ? 'ok' : ''],
+    ['Error mentions',  m.error_mentions,  m.error_mentions > 0 ? 'err' : 'ok'],
+    ['Warnings',        m.warning_mentions, m.warning_mentions > 5 ? 'warn' : ''],
+  ];
+  return `<div class="metrics-detail">${rows.map(([l,v,c]) =>
+    `<div class="metric-row"><span class="metric-row-label">${l}</span><span class="metric-row-value ${c}">${v}</span></div>`
+  ).join('')}</div>`;
+}
+
+function renderDetailPage() {
+  const job = state.jobs.find(j => j.job_id === state.selectedJobId);
+  const header = job
+    ? `<div style="padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <span style="font-size:12px;font-weight:500">${job.name}</span>
+        ${statusBadge(job.status)}
+        <span class="id-chip">${job.job_id}</span>
+        ${job.error ? `<span style="font-size:11px;color:var(--color-text-danger)">${job.error}</span>` : ''}
+        <span style="flex:1"></span>
+        ${job.mesh_path ? `<a href="${meshDownloadUrl(job.job_id)}" class="action-btn primary" target="_blank" style="font-size:11px;text-decoration:none"><i class="ti ti-download" aria-hidden="true"></i> Download mesh</a>` : ''}
+        <button class="action-btn" onclick="refreshDetail()"><i class="ti ti-refresh" aria-hidden="true"></i> Refresh</button>
+      </div>`
+    : `<div style="padding:12px 16px;color:var(--color-text-secondary);font-size:12px">Select a job from the Jobs tab to see details.</div>`;
+
+  const dtTab = state.detailTab;
+  return `
+  <div class="card">
+    ${header}
+    <div class="tab-row">
+      <button class="tab-btn ${dtTab==='logs'?'active':''}" onclick="setDetailTab('logs')">Logs</button>
+      <button class="tab-btn ${dtTab==='metrics'?'active':''}" onclick="setDetailTab('metrics')">Metrics</button>
+      <button class="tab-btn ${dtTab==='info'?'active':''}" onclick="setDetailTab('info')">Job info</button>
+    </div>
+    ${dtTab === 'logs' ? `<div class="log-pane" id="log-pane">${renderLogLines()}</div>` : ''}
+    ${dtTab === 'metrics' ? renderMetricsDetail() : ''}
+    ${dtTab === 'info' && job ? `
+    <div class="metrics-detail">
+      <div class="metric-row"><span class="metric-row-label">Job ID</span><span class="metric-row-value" style="font-family:var(--font-mono);font-size:11px">${job.job_id}</span></div>
+      <div class="metric-row"><span class="metric-row-label">Status</span><span class="metric-row-value">${job.status}</span></div>
+      <div class="metric-row"><span class="metric-row-label">Created</span><span class="metric-row-value">${fmtDate(job.created_at)}</span></div>
+      <div class="metric-row"><span class="metric-row-label">Started</span><span class="metric-row-value">${fmtDate(job.started_at)}</span></div>
+      <div class="metric-row"><span class="metric-row-label">Finished</span><span class="metric-row-value">${fmtDate(job.finished_at)}</span></div>
+      <div class="metric-row"><span class="metric-row-label">Duration</span><span class="metric-row-value">${fmtDuration(job.started_at, job.finished_at)}</span></div>
+      <div class="metric-row" style="grid-column:1/-1"><span class="metric-row-label">Input path</span><span class="metric-row-value" style="font-family:var(--font-mono);font-size:10px;word-break:break-all">${job.input_path || '—'}</span></div>
+      <div class="metric-row" style="grid-column:1/-1"><span class="metric-row-label">Mesh path</span><span class="metric-row-value" style="font-family:var(--font-mono);font-size:10px;word-break:break-all">${job.mesh_path || '—'}</span></div>
+      <div class="metric-row" style="grid-column:1/-1"><span class="metric-row-label">Description</span><span class="metric-row-value">${job.description || '—'}</span></div>
+    </div>` : ''}
+    ${dtTab === 'info' && !job ? `<div class="empty-state">No job selected.</div>` : ''}
+  </div>`;
+}
+
+function renderNewPage() {
+  return `
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="ti ti-plus" aria-hidden="true"></i> Create reconstruction job</span>
+    </div>
+    <div style="padding:16px">
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:14px;line-height:1.6">
+        Provide a name and the path to an input scene folder on the backend machine. 
+        NeuralRecon expects RGB frames and camera poses in the configured format.
+        The job starts immediately after creation.
+      </p>
+    </div>
+    <div class="form-row">
+      <div class="form-field" style="min-width:160px">
+        <label>Job name *</label>
+        <input id="new-name" type="text" placeholder="e.g. ScanNet scene0000" />
+      </div>
+      <div class="form-field" style="min-width:200px">
+        <label>Input path on backend *</label>
+        <input id="new-input" type="text" placeholder="/data/scans/scene0000_00" />
+      </div>
+      <div class="form-field" style="min-width:160px">
+        <label>Description (optional)</label>
+        <input id="new-desc" type="text" placeholder="Demo reconstruction run" />
+      </div>
+      <button class="submit-btn" id="create-btn" onclick="submitJob()">
+        <i class="ti ti-player-play" aria-hidden="true"></i> Start job
+      </button>
+    </div>
+    <div id="create-feedback" style="padding:0 16px 14px;font-size:12px"></div>
+    <div style="padding:0 16px 16px">
+      <div class="card-title" style="font-size:12px;margin-bottom:8px"><i class="ti ti-upload" aria-hidden="true"></i> Or upload a file</div>
+      <p style="font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+        POST to <code style="font-family:var(--font-mono);background:var(--color-background-secondary);padding:1px 4px;border-radius:3px">POST /api/jobs/upload?name=MyJob</code> with a multipart file body to upload and auto-start a job. Use curl or your client of choice.
+      </p>
+    </div>
+  </div>`;
+}
+
+function renderArchPage() {
+  return `
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="ti ti-topology-star" aria-hidden="true"></i> System architecture</span>
+    </div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+
+      <p style="font-size:12px;color:var(--color-text-secondary);line-height:1.7">
+        The dashboard wraps NeuralRecon without touching its internals. FastAPI handles job lifecycle; 
+        NeuralRecon runs as a subprocess with stdout/stderr captured to <code style="font-family:var(--font-mono);background:var(--color-background-secondary);padding:1px 4px;border-radius:3px">run.log</code>.
+      </p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px">
+        ${[
+          ['React frontend','Vite + fetch API','ti-brand-react'],
+          ['FastAPI backend','Job router + CORS','ti-server'],
+          ['NeuralRecon','subprocess via asyncio','ti-cpu'],
+          ['Job store','JSON files on disk','ti-folder'],
+        ].map(([t,s,ic]) => `
+          <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px">
+            <i class="ti ${ic}" style="font-size:18px;color:var(--color-text-info);margin-bottom:6px;display:block" aria-hidden="true"></i>
+            <div style="font-size:12px;font-weight:500;margin-bottom:2px">${t}</div>
+            <div style="font-size:11px;color:var(--color-text-secondary)">${s}</div>
+          </div>`).join('')}
+      </div>
+
+      <div style="border-radius:var(--border-radius-md);background:var(--color-background-secondary);padding:12px">
+        <div style="font-size:11px;font-weight:500;margin-bottom:8px;color:var(--color-text-secondary)">API ENDPOINTS</div>
+        ${[
+          ['GET',  '/api/health',              'Backend health check'],
+          ['GET',  '/api/jobs',                'List all jobs'],
+          ['POST', '/api/jobs',                'Create job from input_path'],
+          ['POST', '/api/jobs/upload',         'Upload file and start job'],
+          ['GET',  '/api/jobs/{id}',           'Get job detail'],
+          ['GET',  '/api/jobs/{id}/logs',      'Stream last N log lines'],
+          ['GET',  '/api/jobs/{id}/metrics',   'Parse log metrics'],
+          ['GET',  '/api/jobs/{id}/mesh',      'Download output mesh'],
+        ].map(([m,p,d]) => `
+          <div style="display:flex;align-items:baseline;gap:8px;padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px">
+            <span style="font-family:var(--font-mono);font-size:10px;padding:1px 5px;border-radius:3px;background:${m==='GET'?'var(--color-background-info)':'var(--color-background-success)'};color:${m==='GET'?'var(--color-text-info)':'var(--color-text-success)'};min-width:34px;text-align:center">${m}</span>
+            <span style="font-family:var(--font-mono);color:var(--color-text-primary);min-width:200px">${p}</span>
+            <span style="color:var(--color-text-secondary)">${d}</span>
+          </div>`).join('')}
+      </div>
+
+      <div style="border-radius:var(--border-radius-md);background:var(--color-background-secondary);padding:12px">
+        <div style="font-size:11px;font-weight:500;margin-bottom:8px;color:var(--color-text-secondary)">KEY CONCEPTS (NeuralRecon)</div>
+        ${[
+          ['RGB frames','Sequential image input from camera or dataset'],
+          ['Camera poses','Position/orientation per frame for geometry alignment'],
+          ['TSDF','Truncated signed distance field for volumetric surface representation'],
+          ['Sparse volume','Memory-efficient 3D grid avoiding full dense allocation'],
+          ['GRU fusion','Recurrent update for consistent fragment integration across frames'],
+          ['Mesh export','Volume-to-surface conversion outputting .ply/.obj/.glb files'],
+        ].map(([k,v]) => `
+          <div style="display:flex;gap:8px;padding:4px 0;font-size:11px;border-bottom:0.5px solid var(--color-border-tertiary)">
+            <span style="font-weight:500;min-width:100px;color:var(--color-text-primary)">${k}</span>
+            <span style="color:var(--color-text-secondary)">${v}</span>
+          </div>`).join('')}
+      </div>
+
+    </div>
+  </div>`;
+}
+
+// ── State transitions ──────────────────────────────────────────────
+function render() {
+  const el = document.getElementById('main-content');
+  if (!el) return;
+  if (state.tab === 'jobs')   el.innerHTML = renderJobsPage();
+  if (state.tab === 'detail') el.innerHTML = renderDetailPage();
+  if (state.tab === 'new')    el.innerHTML = renderNewPage();
+  if (state.tab === 'arch')   el.innerHTML = renderArchPage();
+  if (state.tab === 'detail') {
+    const pane = document.getElementById('log-pane');
+    if (pane) pane.scrollTop = pane.scrollHeight;
+  }
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  ['jobs','detail','new','arch'].forEach(t => {
+    const btn = document.getElementById('nav-' + t);
+    if (btn) btn.className = 'nav-btn' + (t === tab ? ' active' : '');
+  });
+  render();
+}
+
+function setDetailTab(t) {
+  state.detailTab = t;
+  render();
+}
+
+async function selectJob(id) {
+  state.selectedJobId = id;
+  state.jobLogs = [];
+  state.jobMetrics = null;
+  state.logsLoading = true;
+  state.metricsLoading = true;
+  switchTab('detail');
+  await fetchJobLogs(id);
+  state.logsLoading = false;
+  await fetchJobMetrics(id);
+  state.metricsLoading = false;
+  render();
+}
+
+async function refreshJobs() {
+  state.loading = true;
+  await fetchJobs();
+  state.loading = false;
+  render();
+}
+
+async function refreshDetail() {
+  if (!state.selectedJobId) return;
+  state.logsLoading = true;
+  state.metricsLoading = true;
+  render();
+  await fetchJobs();
+  await fetchJobLogs(state.selectedJobId);
+  state.logsLoading = false;
+  await fetchJobMetrics(state.selectedJobId);
+  state.metricsLoading = false;
+  render();
+}
+
+async function submitJob() {
+  const name = document.getElementById('new-name')?.value?.trim();
+  const input = document.getElementById('new-input')?.value?.trim();
+  const desc = document.getElementById('new-desc')?.value?.trim();
+  const fb = document.getElementById('create-feedback');
+  const btn = document.getElementById('create-btn');
+  if (!name || !input) {
+    if (fb) fb.innerHTML = '<span style="color:var(--color-text-danger)">Name and input path are required.</span>';
+    return;
+  }
+  if (btn) btn.disabled = true;
+  if (fb) fb.innerHTML = '<span style="color:var(--color-text-secondary)"><span class="spin">↻</span> creating job...</span>';
+  const result = await createJob({ name, input_path: input, description: desc || '' });
+  if (btn) btn.disabled = false;
+  if (result) {
+    if (fb) fb.innerHTML = `<span style="color:var(--color-text-success)">Job created: <span style="font-family:var(--font-mono)">${result.job_id}</span></span>`;
+    await fetchJobs();
+    setTimeout(() => selectJob(result.job_id), 400);
+  } else {
+    if (fb) fb.innerHTML = `<span style="color:var(--color-text-danger)">Failed to create job. Is the backend running at ${API}?</span>`;
+  }
+}
+
+// ── Boot ───────────────────────────────────────────────────────────
+(async () => {
+  await fetchHealth();
+  await fetchJobs();
+  render();
+
+  // Poll for job updates every 5s
+  state.pollingInterval = setInterval(async () => {
+    await fetchHealth();
+    const hadRunning = state.jobs.some(j => j.status === 'running' || j.status === 'queued');
+    await fetchJobs();
+    const hasRunning = state.jobs.some(j => j.status === 'running' || j.status === 'queued');
+    if (state.tab === 'jobs') render();
+    if (state.tab === 'detail' && state.selectedJobId) {
+      const job = state.jobs.find(j => j.job_id === state.selectedJobId);
+      if (job && (job.status === 'running' || job.status === 'queued')) {
+        await fetchJobLogs(state.selectedJobId);
+        await fetchJobMetrics(state.selectedJobId);
+        render();
+      } else if (hadRunning && !hasRunning) {
+        await fetchJobLogs(state.selectedJobId);
+        await fetchJobMetrics(state.selectedJobId);
+        render();
+      }
+    }
+  }, 5000);
+})();
+</script>

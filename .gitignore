@@ -113,4 +113,7 @@ Thumbs.db
 !scripts/start_webcam3d_demo.ps1
 !scripts/start_realtime_vision.ps1
 !scripts/demo_walkthrough.ps1
+!scripts/start_unified_demo.ps1
+!scripts/demo_fullstack_integration.py
+!docs/DASHBOARD_AIML_INTEGRATION.md
 *.sh

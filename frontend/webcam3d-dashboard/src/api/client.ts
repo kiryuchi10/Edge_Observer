@@ -13,7 +13,7 @@ export async function checkApiHealth(): Promise<{ ok: boolean; message: string }
     return {
       ok: false,
       message:
-        "Cannot reach webcam3d-backend on :8010. Run: .\\scripts\\start_webcam3d_demo.ps1 (Face Mesh does not use :8000)",
+        "Cannot reach unified backend on :8000. Run: .\\scripts\\start_unified_demo.ps1",
     };
   }
 }
@@ -129,4 +129,9 @@ export function fullUrl(relativeUrl?: string): string {
 /** All mesh outputs (PLY/OBJ/STL) as one ZIP — extended.zip API */
 export function meshZipUrl(videoId: string): string {
   return `${API_BASE_URL}/api/mesh/${videoId}/download/all.zip`;
+}
+
+/** Stream uploaded source video for in-dashboard playback (proxied to :8010). */
+export function videoPlaybackUrl(videoId: string): string {
+  return `${API_BASE_URL}/api/upload/video/${videoId}/stream`;
 }

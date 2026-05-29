@@ -11,7 +11,7 @@ export default defineConfig({
     port: 5180,
     proxy: {
       "/v1": {
-        target: "http://127.0.0.1:8020",
+        target: "http://127.0.0.1:8000",
         changeOrigin: true,
       },
       "/api/v1": {
@@ -25,7 +25,7 @@ export default defineConfig({
     port: 5180,
     proxy: {
       "/v1": {
-        target: "http://127.0.0.1:8020",
+        target: "http://127.0.0.1:8000",
         changeOrigin: true,
       },
       "/api/v1": {
