@@ -115,5 +115,6 @@ Thumbs.db
 !scripts/demo_walkthrough.ps1
 !scripts/start_unified_demo.ps1
 !scripts/demo_fullstack_integration.py
+!scripts/demonstrate_all_features.ps1
 !docs/DASHBOARD_AIML_INTEGRATION.md
 *.sh
