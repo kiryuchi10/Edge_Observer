@@ -1,0 +1,9 @@
+<mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="2" value="flowchart TB&#10;    subgraph Client[&quot;Client&quot;]&#10;      UI[&quot;React/Vite\nwebcam3d-dashboard&quot;]&#10;      D3[&quot;D3.js / Three.js&quot;]&#10;    end&#10;    subgraph Edge[&quot;Edge (local)&quot;]&#10;      BE[&quot;webcam3d-backend\n:8010&quot;]&#10;      MCP[&quot;Unified API + MCP\n:8000&quot;]&#10;      DB[(&quot;PostgreSQL / SQLite&quot;)]&#10;      OBJ[(&quot;MinIO / local files&quot;)]&#10;    end&#10;    subgraph AWS[&quot;Cloud AWS&quot;]&#10;      ALB[&quot;ALB / API Gateway&quot;]&#10;      EKS[&quot;EKS Kubernetes&quot;]&#10;      RDS[(&quot;RDS&quot;)]&#10;      S3[(&quot;S3 Data Lake&quot;)]&#10;      CW[&quot;CloudWatch / Grafana&quot;]&#10;    end&#10;    UI --&gt; BE&#10;    UI --&gt; D3&#10;    UI -.-&gt; MCP&#10;    BE --&gt; DB&#10;    BE --&gt; OBJ&#10;    MCP --&gt; DB&#10;    BE &lt;--&gt; ALB&#10;    ALB --&gt; EKS&#10;    EKS --&gt; RDS&#10;    EKS --&gt; S3&#10;    EKS --&gt; CW" style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=8;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="40" y="40" width="620" height="480" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

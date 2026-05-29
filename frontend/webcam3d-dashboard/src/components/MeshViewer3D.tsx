@@ -4,16 +4,28 @@ import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import { STLLoader } from "three/examples/jsm/loaders/STLLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { usePipelineStore } from "../store/pipelineStore";
+import OpenInBlenderButton from "./OpenInBlenderButton";
 import {
+  createTextSprite,
   fitGroupToView,
   objectToSegments,
+  segmentCentroid,
   segmentPaletteColor,
   type SegmentInfo,
 } from "../lib/meshSegments";
 
+const CATEGORY_BADGE: Record<string, string> = {
+  eye: "👁 눈",
+  nose: "👃 코",
+  mouth: "👄 입",
+  forehead: "이마",
+  cheek: "볼",
+  jaw: "턱",
+};
+
 export default function MeshViewer3D() {
   const mountRef = useRef<HTMLDivElement>(null);
-  const { meshUrl } = usePipelineStore();
+  const { meshUrl, projectId, videoId, faceMeshRegionLabels } = usePipelineStore();
   const [segments, setSegments] = useState<SegmentInfo[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -90,17 +102,37 @@ export default function MeshViewer3D() {
 
     const group = new THREE.Group();
     scene.add(group);
+    const labelGroup = new THREE.Group();
+    scene.add(labelGroup);
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let segList: SegmentInfo[] = [];
+    let labelSprites: THREE.Sprite[] = [];
     let disposed = false;
 
     const onLoaded = (root: THREE.Object3D) => {
       if (disposed) return;
-      segList = objectToSegments(root);
+      segList = objectToSegments(root, faceMeshRegionLabels);
       segList.forEach((s) => group.add(s.mesh));
       fitGroupToView(group, camera);
+
+      labelSprites.forEach((sp) => {
+        sp.material.map?.dispose();
+        sp.material.dispose();
+      });
+      labelGroup.clear();
+      labelSprites = segList.map((s) => {
+        const badge = s.category ? CATEGORY_BADGE[s.category] || s.label : s.label;
+        const short = badge.length > 18 ? badge.slice(0, 16) + "…" : badge;
+        const sprite = createTextSprite(short);
+        const c = segmentCentroid(s.mesh);
+        sprite.position.copy(c);
+        sprite.position.z += 0.08;
+        labelGroup.add(sprite);
+        return sprite;
+      });
+
       setSegments(segList);
       setSelectedId(null);
       setLoading(false);
@@ -171,12 +203,16 @@ export default function MeshViewer3D() {
       disposed = true;
       cancelAnimationFrame(frameId);
       window.removeEventListener("resize", onResize);
+      labelSprites.forEach((sp) => {
+        sp.material.map?.dispose();
+        sp.material.dispose();
+      });
       controls.dispose();
       renderer.dispose();
       sceneRef.current = null;
       el.innerHTML = "";
     };
-  }, [meshUrl, applySelection]);
+  }, [meshUrl, faceMeshRegionLabels, applySelection]);
 
   return (
     <section className="grid grid-cols-1 gap-3 lg:grid-cols-[1fr_220px]">
@@ -206,6 +242,9 @@ export default function MeshViewer3D() {
       </div>
 
       <aside className="rounded-2xl border border-amber-800/40 bg-[#24170f] p-3">
+        <div className="mb-2 flex flex-col gap-2">
+          <OpenInBlenderButton meshUrl={meshUrl} projectId={projectId} videoId={videoId} />
+        </div>
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-sm font-bold text-amber-100">Mesh parts</h3>
           {selectedId && (
@@ -219,7 +258,7 @@ export default function MeshViewer3D() {
           )}
         </div>
         <p className="mb-2 text-[10px] leading-snug text-amber-200/55">
-          Smallest connected components first. Click a row or mesh to focus ROI.
+          Face mesh regions show labels (눈·코·입). Click a row or mesh to focus ROI.
         </p>
         <ul className="max-h-[460px] space-y-1 overflow-y-auto">
           {segments.length === 0 && (
@@ -241,7 +280,13 @@ export default function MeshViewer3D() {
                   style={{ backgroundColor: segmentPaletteColor(i) }}
                 />
                 <span className="flex-1">
-                  <span className="block font-medium">{s.label}</span>
+                  <span className="block font-medium">
+                    {s.category && CATEGORY_BADGE[s.category] ? (
+                      <span>{CATEGORY_BADGE[s.category]} · {s.label}</span>
+                    ) : (
+                      s.label
+                    )}
+                  </span>
                   <span className="text-[10px] text-amber-200/50">
                     △ {s.triangleCount.toLocaleString()} · vtx {s.vertexCount.toLocaleString()}
                   </span>

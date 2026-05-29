@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph Client["Client"]
+      UI["React/Vite\nwebcam3d-dashboard"]
+      D3["D3.js / Three.js"]
+    end
+    subgraph Edge["Edge (local)"]
+      BE["webcam3d-backend\n:8010"]
+      MCP["Unified API + MCP\n:8000"]
+      DB[("PostgreSQL / SQLite")]
+      OBJ[("MinIO / local files")]
+    end
+    subgraph AWS["Cloud AWS"]
+      ALB["ALB / API Gateway"]
+      EKS["EKS Kubernetes"]
+      RDS[("RDS")]
+      S3[("S3 Data Lake")]
+      CW["CloudWatch / Grafana"]
+    end
+    UI --> BE
+    UI --> D3
+    UI -.-> MCP
+    BE --> DB
+    BE --> OBJ
+    MCP --> DB
+    BE <--> ALB
+    ALB --> EKS
+    EKS --> RDS
+    EKS --> S3
+    EKS --> CW

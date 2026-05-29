@@ -1,0 +1,9 @@
+<mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="2" value="flowchart LR&#10;    UI[&quot;Browser UI\n:5173 / :5175&quot;] --&gt;|&quot;HTTP /api/*&quot;| BE[&quot;webcam3d-backend\n:8010&quot;]&#10;    UI --&gt;|&quot;WebSocket&quot;| BE&#10;    UI -. &quot;optional&quot; .-&gt; MCP[&quot;MCP / Platform API\n:8000&quot;]&#10;    BE --&gt; DB[(&quot;Local DB / files / cache&quot;)]" style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=8;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="40" y="40" width="520" height="200" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

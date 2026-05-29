@@ -1,0 +1,5 @@
+flowchart LR
+    CAM["Camera images\nreal capture"] --> CFG["config/\nhomo + stitch JSON"]
+    CFG --> ST["2D panorama stitch"]
+    ST --> MESH["Height mesh\nOpen3D"]
+    MESH --> BL["Blender export\nGLB / OBJ / FBX"]

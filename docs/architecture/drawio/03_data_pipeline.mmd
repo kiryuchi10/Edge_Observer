@@ -1,0 +1,5 @@
+flowchart LR
+    RAW["Raw video/frames\nappend-only"] --> FEAT["Feature store\nversioned"]
+    FEAT --> MET["Metrics layer\naggregations"]
+    MET --> DEC["Decisions\nalerts / actions"]
+    DEC --> DASH["Dashboard + ops"]

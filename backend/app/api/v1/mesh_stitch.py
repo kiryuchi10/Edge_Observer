@@ -53,8 +53,11 @@ async def stitch(request: StitchRequest) -> dict:
         "processing_time_ms": round(result.processing_time_ms, 2),
         "output_path": result.output_path,
         "alignments": [
-            {"view_id": m.metadata.get("view_id", f"view_{i}"), "fitness": a.fitness}
-            for i, (m, a) in enumerate(zip(result.merged_mesh.metadata.get("meshes", []), result.alignments))
+            {
+                "view_id": view_clouds[i].get("view_id", f"view_{i}") if i < len(view_clouds) else f"view_{i}",
+                "fitness": a.fitness,
+            }
+            for i, a in enumerate(result.alignments)
         ],
     }
 

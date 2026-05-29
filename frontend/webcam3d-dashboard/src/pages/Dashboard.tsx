@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Sidebar, { type SidebarItem } from "../components/Sidebar";
 import UploadPanel from "../components/UploadPanel";
 import WebcamRecorder from "../components/WebcamRecorder";
@@ -11,6 +11,9 @@ import VideoPreviewPanel from "../components/VideoPreviewPanel";
 import MultiCameraStitchPanel from "../components/MultiCameraStitchPanel";
 import FaceMeshOverlayPage from "./FaceMeshOverlayPage";
 import BackendStatusBanner from "../components/BackendStatusBanner";
+import ReconstructionLoadingOverlay from "../components/ReconstructionLoadingOverlay";
+import PipelineMultiViewBoard from "../components/PipelineMultiViewBoard";
+import PipelineOrderCard from "../components/PipelineOrderCard";
 import { usePipelineStore } from "../store/pipelineStore";
 import { useWebSocket } from "../hooks/useWebSocket";
 
@@ -26,8 +29,20 @@ const TITLES: Record<SidebarItem, { title: string; subtitle: string }> = {
 
 export default function Dashboard() {
   const [activeItem, setActiveItem] = useState<SidebarItem>("webcam");
-  const { status, videoId, projectId } = usePipelineStore();
+  const { status, videoId, projectId, progress, loadingOverlayOpen, setLoadingOverlayOpen, pipelineViewPanels } =
+    usePipelineStore();
   useWebSocket(videoId);
+
+  useEffect(() => {
+    if (status === "complete") {
+      const t = window.setTimeout(() => setLoadingOverlayOpen(false), 2800);
+      return () => window.clearTimeout(t);
+    }
+    if (status === "error") {
+      const t = window.setTimeout(() => setLoadingOverlayOpen(false), 2200);
+      return () => window.clearTimeout(t);
+    }
+  }, [status, setLoadingOverlayOpen]);
   const meta = TITLES[activeItem];
 
   const main =
@@ -40,12 +55,16 @@ export default function Dashboard() {
           {(activeItem === "webcam" || activeItem === "stitch") && <UploadPanel />}
           {(activeItem === "webcam" || activeItem === "mesh" || activeItem === "stitch") && <VideoPreviewPanel />}
           <MetricsPanel />
+          {(activeItem === "webcam" || activeItem === "mesh") && <PipelineOrderCard />}
         </section>
         <section className="col-span-12 space-y-5 xl:col-span-6">
           {activeItem === "stitch" && <MultiCameraStitchPanel />}
           {(activeItem === "mesh" || activeItem === "modeling" || activeItem === "webcam" || activeItem === "stitch") && (
             <MeshViewer3D />
           )}
+          {pipelineViewPanels && (activeItem === "webcam" || activeItem === "mesh") ? (
+            <PipelineMultiViewBoard panels={pipelineViewPanels} />
+          ) : null}
           <LogPanel />
         </section>
         <section className="col-span-12 space-y-5 xl:col-span-3">
@@ -57,6 +76,18 @@ export default function Dashboard() {
 
   return (
     <div className="flex min-h-screen bg-gradient-to-br from-[#1b130c] via-[#2a1a0e] to-[#120d08] text-amber-50">
+      <ReconstructionLoadingOverlay
+        status={status}
+        progress={progress}
+        visible={loadingOverlayOpen}
+        subtitle={
+          status === "extracting"
+            ? "프레임을 추출하고 있습니다…"
+            : status === "reconstructing"
+              ? "3D 메시를 생성하고 있습니다. 완료될 때까지 잠시만 기다려 주세요."
+              : "2D 스티치와 3D 재구성이 진행 중입니다."
+        }
+      />
       <Sidebar activeItem={activeItem} setActiveItem={setActiveItem} isRecording={status === "recording"} />
       <main className="flex-1 overflow-y-auto p-6">
         <header className="mb-5 flex items-center justify-between rounded-2xl border border-amber-700/40 bg-gradient-to-r from-[#2f1f13] to-[#3b2818] p-5 shadow-[0_10px_30px_rgba(245,158,11,0.15)]">

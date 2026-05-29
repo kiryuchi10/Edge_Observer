@@ -25,12 +25,12 @@ export default function BackendStatusBanner() {
       <p className="font-semibold">Backend not connected</p>
       <p className="mt-1 text-amber-200/90">{status.message}</p>
       <ol className="mt-2 list-decimal pl-5 text-xs text-amber-100/90">
-        <li>Run <code className="rounded bg-black/25 px-1">.\scripts\start_webcam3d_demo.ps1</code></li>
-        <li>Check <code className="rounded bg-black/25 px-1">http://127.0.0.1:8010/api/health</code></li>
+        <li>Run <code className="rounded bg-black/25 px-1">.\scripts\start_unified_demo.ps1</code></li>
+        <li>Check <code className="rounded bg-black/25 px-1">http://127.0.0.1:8000/api/health</code></li>
         <li>Refresh UI on <code className="rounded bg-black/25 px-1">http://localhost:5173</code></li>
       </ol>
       <p className="mt-2 text-xs text-amber-300/80">
-        MCP on port 8000 is optional. Face Mesh + Build need only 8010 + this UI (5173).
+        Unified backend on :8000 serves Webcam3D API, MCP, and mesh-stitch. KPI dashboard uses :5180.
       </p>
     </div>
   );

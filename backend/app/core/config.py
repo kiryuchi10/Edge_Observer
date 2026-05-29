@@ -36,7 +36,15 @@ class Settings(BaseSettings):
     figma_file_key: str | None = Field(default=None, validation_alias=AliasChoices("FIGMA_FILE_KEY", "figma_file_key"))
     blender_executable_path: str | None = Field(
         default=None,
-        validation_alias=AliasChoices("BLENDER_EXECUTABLE_PATH", "blender_executable_path"),
+        validation_alias=AliasChoices(
+            "BLENDER_EXECUTABLE_PATH",
+            "BLENDER_EXECUTABLE",
+            "blender_executable_path",
+        ),
+    )
+    allow_local_file_open: bool = Field(
+        default=True,
+        validation_alias=AliasChoices("ALLOW_LOCAL_FILE_OPEN", "allow_local_file_open"),
     )
     models_3d_dir: str = Field(
         default=str(_DATA / "models_3d"),

@@ -1,0 +1,28 @@
+{
+  "data_mode": "real",
+  "use_mock_data": false,
+  "description": "Calibrated homography + stitch order from this folder. Point paths to your farm/camera capture.",
+  "config_paths": {
+    "homo_params": "homo_params.json",
+    "stitch_params": "stitch_params.json",
+    "trans_params": "trans_params.json"
+  },
+  "stitch": {
+    "farm_key": "farm",
+    "stitch_group": "Img_Stitch",
+    "rotate_output_degrees": 90,
+    "panorama_size": [2300, 1300],
+    "feature_type": "sift",
+    "auto_homography_if_missing": true
+  },
+  "mesh_extraction": {
+    "method": "height_from_panorama",
+    "grid_step": 4,
+    "depth_scale": 0.008,
+    "voxel_size": 0.02
+  },
+  "blender_export": {
+    "enabled": true,
+    "format": "glb"
+  }
+}

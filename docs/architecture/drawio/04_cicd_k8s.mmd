@@ -1,0 +1,8 @@
+flowchart LR
+    GIT["GitHub / GitLab"] --> CI["CI Pipeline\nlint / test / security"]
+    CI --> IMG["Docker Build & Tag"]
+    IMG --> REG["Container Registry\nECR / GHCR"]
+    REG --> CD["CD Pipeline\nHelm / Kustomize"]
+    CD --> K8S["EKS / Kubernetes"]
+    K8S --> MON["Monitoring\nPrometheus / Grafana / CloudWatch"]
+    MON --> ALERT["Alerting\nSlack / Email / PagerDuty"]

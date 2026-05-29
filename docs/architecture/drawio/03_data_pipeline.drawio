@@ -1,0 +1,13 @@
+<mxfile host="app.diagrams.net" modified="1" agent="edge-reader" version="22.1.0" type="device">
+  <diagram id="03_data_pipeline" name="03 — Data pipeline (Raw ≠ Features ≠ Metrics ≠ Decisions)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="2" value="flowchart LR&#10;    RAW[&quot;Raw video/frames\nappend-only&quot;] --&gt; FEAT[&quot;Feature store\nversioned&quot;]&#10;    FEAT --&gt; MET[&quot;Metrics layer\naggregations&quot;]&#10;    MET --&gt; DEC[&quot;Decisions\nalerts / actions&quot;]&#10;    DEC --&gt; DASH[&quot;Dashboard + ops&quot;]" style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=8;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="40" y="40" width="640" height="160" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>
+  </diagram>
+</mxfile>

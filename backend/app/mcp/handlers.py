@@ -71,6 +71,84 @@ async def blender_export_3d(
     )
 
 
+async def blender_open(
+    file_path: str | None = None,
+    mesh_url: str | None = None,
+    project_id: str | None = None,
+    object_id: str | None = None,
+    video_id: str | None = None,
+    filename: str = "mesh.obj",
+    **extra: Any,
+) -> dict[str, Any]:
+    """Open Blender GUI (empty scene, local file, or webcam3d mesh)."""
+    if extra.get("filePath") and not file_path:
+        file_path = extra["filePath"]
+    if extra.get("meshUrl") and not mesh_url:
+        mesh_url = extra["meshUrl"]
+    if extra.get("projectId") and not project_id:
+        project_id = extra["projectId"]
+    if extra.get("objectId") and not object_id:
+        object_id = extra["objectId"]
+    if extra.get("videoId") and not video_id:
+        video_id = extra["videoId"]
+
+    if any([mesh_url, project_id, object_id, video_id]):
+        return await blender_open_mesh(
+            mesh_url=mesh_url,
+            project_id=project_id,
+            object_id=object_id,
+            video_id=video_id,
+            filename=filename,
+        )
+
+    from ..services.blender_controller import BlenderController
+
+    return BlenderController().open_blender(file_path)
+
+
+async def blender_open_mesh(
+    mesh_url: str | None = None,
+    project_id: str | None = None,
+    object_id: str | None = None,
+    video_id: str | None = None,
+    filename: str = "mesh.obj",
+    **extra: Any,
+) -> dict[str, Any]:
+    """Open an existing mesh file in Blender GUI (webcam3d models/ or video meshes/)."""
+    import sys
+    from pathlib import Path
+
+    # Accept camelCase from JSON-RPC clients that skip snake_case conversion.
+    if extra.get("meshUrl") and not mesh_url:
+        mesh_url = extra["meshUrl"]
+    if extra.get("projectId") and not project_id:
+        project_id = extra["projectId"]
+    if extra.get("objectId") and not object_id:
+        object_id = extra["objectId"]
+    if extra.get("videoId") and not video_id:
+        video_id = extra["videoId"]
+
+    w3d = Path(__file__).resolve().parents[3] / "apps" / "webcam3d-backend"
+    w3d_str = str(w3d)
+    inserted = w3d_str not in sys.path
+    if inserted:
+        sys.path.insert(0, w3d_str)
+    try:
+        from app.services.blender_service import open_mesh_in_blender_gui
+
+        return open_mesh_in_blender_gui(
+            mesh_url=mesh_url,
+            project_id=project_id,
+            object_id=object_id,
+            video_id=video_id,
+            filename=filename,
+            blender_path=settings.blender_executable_path,
+        )
+    finally:
+        if inserted:
+            sys.path.remove(w3d_str)
+
+
 async def blender_get_version() -> dict[str, Any]:
     if settings.mcp_phase == "late" and settings.blender_executable_path:
         from .late.blender import get_blender_version
@@ -109,6 +187,8 @@ def register_default_handlers(registry: McpRegistry) -> None:
     registry.register("figma/generate-design", figma_generate_design)
     registry.register("figma/export-image", figma_export_image)
     registry.register("blender/export-3d", blender_export_3d)
+    registry.register("blender/open", blender_open)
+    registry.register("blender/open-mesh", blender_open_mesh)
     registry.register("blender/get-version", blender_get_version)
     registry.register("mesh/stitch-views", mesh_stitch_views)
     registry.register("mesh/generate-demo", mesh_generate_demo)

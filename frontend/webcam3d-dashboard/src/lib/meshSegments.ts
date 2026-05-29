@@ -3,10 +3,88 @@ import * as THREE from "three";
 export type SegmentInfo = {
   id: string;
   label: string;
+  category?: string;
   vertexCount: number;
   triangleCount: number;
   mesh: THREE.Mesh;
 };
+
+const CATEGORY_KO: Record<string, string> = {
+  eye: "눈",
+  nose: "코",
+  mouth: "입",
+  forehead: "이마",
+  cheek: "볼",
+  jaw: "턱",
+  guide: "가이드",
+};
+
+const POLYGON_CATEGORY: Record<string, string> = {
+  "forehead-center": "forehead",
+  "left-eye-upper": "eye",
+  "right-eye-upper": "eye",
+  "nose-bridge-left": "nose",
+  "nose-bridge-right": "nose",
+  "left-cheek": "cheek",
+  "right-cheek": "cheek",
+  "upper-mouth": "mouth",
+  "lower-mouth": "mouth",
+  "left-jaw": "jaw",
+  "right-jaw": "jaw",
+};
+
+export function resolveSegmentLabel(
+  meshName: string,
+  regionLabels?: Record<string, string> | null,
+): { label: string; category?: string } {
+  const id = meshName.trim();
+  if (regionLabels?.[id]) {
+    const cat = POLYGON_CATEGORY[id];
+    return { label: regionLabels[id], category: cat };
+  }
+  const cat = POLYGON_CATEGORY[id];
+  if (cat) {
+    const ko = CATEGORY_KO[cat];
+    return { label: ko ? `${ko} (${id.replace(/-/g, " ")})` : id.replace(/-/g, " "), category: cat };
+  }
+  if (id && id !== "Part" && !id.startsWith("Part ")) {
+    return { label: id.replace(/-/g, " ") };
+  }
+  return { label: meshName || "Part" };
+}
+
+export function createTextSprite(text: string, color = "#fef3c7"): THREE.Sprite {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d")!;
+  const fontSize = 28;
+  ctx.font = `bold ${fontSize}px system-ui, sans-serif`;
+  const w = Math.ceil(ctx.measureText(text).width) + 24;
+  canvas.width = w;
+  canvas.height = fontSize + 16;
+  ctx.font = `bold ${fontSize}px system-ui, sans-serif`;
+  ctx.fillStyle = "rgba(15, 10, 6, 0.82)";
+  ctx.strokeStyle = "rgba(245, 158, 11, 0.9)";
+  ctx.lineWidth = 3;
+  ctx.fillRect(4, 4, w - 8, fontSize + 8);
+  ctx.strokeRect(4, 4, w - 8, fontSize + 8);
+  ctx.fillStyle = color;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, w / 2, (fontSize + 16) / 2);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.minFilter = THREE.LinearFilter;
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(material);
+  const aspect = canvas.width / canvas.height;
+  sprite.scale.set(0.55 * aspect, 0.55, 1);
+  return sprite;
+}
+
+export function segmentCentroid(mesh: THREE.Mesh): THREE.Vector3 {
+  const box = new THREE.Box3().setFromObject(mesh);
+  return box.getCenter(new THREE.Vector3());
+}
 
 const PALETTE = [
   0xf59e0b, 0xfb923c, 0xfbbf24, 0x34d399, 0x60a5fa, 0xa78bfa, 0xf472b6, 0x22d3ee,
@@ -115,7 +193,10 @@ export function splitGeometryComponents(geometry: THREE.BufferGeometry): THREE.B
 }
 
 /** OBJ group or STL connected components → selectable segments. */
-export function objectToSegments(root: THREE.Object3D): SegmentInfo[] {
+export function objectToSegments(
+  root: THREE.Object3D,
+  regionLabels?: Record<string, string> | null,
+): SegmentInfo[] {
   const meshes: THREE.Mesh[] = [];
   root.traverse((c) => {
     if ((c as THREE.Mesh).isMesh) meshes.push(c as THREE.Mesh);
@@ -128,10 +209,14 @@ export function objectToSegments(root: THREE.Object3D): SegmentInfo[] {
     meshes.forEach((m, i) => {
       const geo = m.geometry.clone();
       const tri = geo.index ? geo.index.count / 3 : (geo.attributes.position?.count ?? 0) / 3;
+      const meshName = m.name || `part-${i}`;
+      const { label, category } = resolveSegmentLabel(meshName, regionLabels);
       const mesh = new THREE.Mesh(geo, materialForIndex(idx, false, false));
+      mesh.name = meshName;
       segments.push({
-        id: `part-${i}`,
-        label: `Part ${i + 1}`,
+        id: meshName || `part-${i}`,
+        label,
+        category,
         vertexCount: geo.attributes.position?.count ?? 0,
         triangleCount: tri,
         mesh,

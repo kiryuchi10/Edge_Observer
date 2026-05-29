@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -12,7 +13,7 @@ import numpy as np
 import open3d as o3d
 
 from app.config import FACE_MESH_TRAINING_DIR, MODEL_DIR
-from app.services.modeling_service import _metric, _new_project_id, _write_mesh
+from app.services.modeling_service import _metric, _new_project_id
 from app.utils.file_utils import ensure_dir
 
 # Relative extrusion depth per facial region category (normalized face scale).
@@ -70,6 +71,50 @@ def _extrude_polygon(
     mesh.triangles = o3d.utility.Vector3iVector(np.asarray(faces, dtype=np.int32))
     mesh.compute_vertex_normals()
     return mesh
+
+
+def _write_grouped_obj(path: Path, parts: List[tuple[str, o3d.geometry.TriangleMesh]]) -> None:
+    """Write one OBJ with named object groups (o ...) per face region."""
+    lines: List[str] = ["# face regions"]
+    v_offset = 0
+    for name, mesh in parts:
+        mesh.compute_vertex_normals()
+        safe = re.sub(r"[^\w\-]+", "-", name.strip()) or "region"
+        lines.append(f"o {safe}")
+        verts = np.asarray(mesh.vertices)
+        for v in verts:
+            lines.append(f"v {v[0]:.6f} {v[1]:.6f} {v[2]:.6f}")
+        tris = np.asarray(mesh.triangles)
+        for t in tris:
+            a, b, c = (int(t[0]) + 1 + v_offset, int(t[1]) + 1 + v_offset, int(t[2]) + 1 + v_offset)
+            lines.append(f"f {a} {b} {c}")
+        v_offset += len(verts)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _write_face_region_meshes(
+    project_id: str,
+    object_id: str,
+    parts: List[tuple[str, o3d.geometry.TriangleMesh]],
+) -> Dict[str, str]:
+    """Export grouped OBJ (labeled parts) plus merged PLY/STL for compatibility."""
+    out_dir = MODEL_DIR / project_id
+    ensure_dir(out_dir)
+    obj_path = out_dir / f"{object_id}.obj"
+    _write_grouped_obj(obj_path, parts)
+
+    merged = _merge_meshes([m for _, m in parts])
+    merged.compute_vertex_normals()
+    ply_path = out_dir / f"{object_id}.ply"
+    stl_path = out_dir / f"{object_id}.stl"
+    o3d.io.write_triangle_mesh(str(ply_path), merged)
+    o3d.io.write_triangle_mesh(str(stl_path), merged)
+
+    return {
+        "obj": f"/api/modeling/projects/{project_id}/files/{object_id}.obj",
+        "ply": f"/api/modeling/projects/{project_id}/files/{object_id}.ply",
+        "stl": f"/api/modeling/projects/{project_id}/files/{object_id}.stl",
+    }
 
 
 def _merge_meshes(parts: List[o3d.geometry.TriangleMesh]) -> o3d.geometry.TriangleMesh:
@@ -133,22 +178,26 @@ def build_face_mesh_from_selection(
 
     lm = _landmarks_as_dicts(landmarks)
     poly_by_id = {p["id"]: p for p in polygons}
-    parts: List[o3d.geometry.TriangleMesh] = []
+    parts: List[tuple[str, o3d.geometry.TriangleMesh]] = []
     built_regions: List[str] = []
+    region_labels: Dict[str, str] = {}
 
     for poly_id in selected_polygon_ids:
         poly = poly_by_id.get(poly_id)
         if not poly:
             raise ValueError(f"Unknown polygon id: {poly_id}")
-        parts.append(_extrude_polygon(poly["indices"], lm, str(poly.get("category", "guide"))))
+        label = str(poly.get("label") or poly_id)
+        parts.append((poly_id, _extrude_polygon(poly["indices"], lm, str(poly.get("category", "guide")))))
         built_regions.append(poly_id)
+        region_labels[poly_id] = label
 
-    mesh = _merge_meshes(parts)
-    mesh.translate((0, 0, 0.05))
+    for _, part in parts:
+        part.translate((0, 0, 0.05))
 
     pid = _new_project_id(project_id)
     object_id = f"face-{str(uuid4())[:8]}"
-    files = _write_mesh(pid, object_id, mesh)
+    files = _write_face_region_meshes(pid, object_id, parts)
+    mesh = _merge_meshes([m for _, m in parts])
 
     sample_id = None
     if save_training_sample_flag:
@@ -185,6 +234,7 @@ def build_face_mesh_from_selection(
         "files": files,
         "metrics": _metric(mesh),
         "built_regions": built_regions,
+        "region_labels": region_labels,
         "training_sample_id": sample_id,
         "blender": blender_result,
         "notes": notes,

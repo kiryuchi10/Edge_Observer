@@ -17,7 +17,13 @@ DEFAULT_BLENDER = r"C:\Program Files\Blender Foundation\Blender 4.5\blender-laun
 
 
 def resolve_blender_path(explicit: str | None = None) -> str | None:
-    candidate = explicit or BLENDER_EXECUTABLE_PATH or os.environ.get("BLENDER_EXECUTABLE_PATH") or DEFAULT_BLENDER
+    candidate = (
+        explicit
+        or BLENDER_EXECUTABLE_PATH
+        or os.environ.get("BLENDER_EXECUTABLE")
+        or os.environ.get("BLENDER_EXECUTABLE_PATH")
+        or DEFAULT_BLENDER
+    )
     return candidate if candidate and Path(candidate).is_file() else None
 
 
@@ -124,6 +130,87 @@ def mesh_to_blender_payload(mesh: o3d.geometry.TriangleMesh) -> dict[str, Any]:
     vertices = np.asarray(mesh.vertices).tolist()
     faces = np.asarray(mesh.triangles).tolist()
     return {"vertices": vertices, "faces": faces}
+
+
+def resolve_mesh_path(
+    mesh_url: str | None = None,
+    project_id: str | None = None,
+    object_id: str | None = None,
+    video_id: str | None = None,
+    filename: str = "mesh.obj",
+) -> Path | None:
+    """Map API URL or ids to a file under MODEL_DIR / MESH_DIR."""
+    from app.config import MESH_DIR, MODEL_DIR
+
+    if project_id and object_id:
+        for ext in (".glb", ".obj", ".ply", ".stl"):
+            p = MODEL_DIR / project_id / f"{object_id}{ext}"
+            if p.is_file():
+                return p
+            p2 = MODEL_DIR / project_id / f"{object_id}_refined{ext}"
+            if p2.is_file():
+                return p2
+    if video_id:
+        p = MESH_DIR / video_id / filename
+        if p.is_file():
+            return p
+        for name in ("mesh.obj", "mesh.ply", "mesh.stl"):
+            p2 = MESH_DIR / video_id / name
+            if p2.is_file():
+                return p2
+    if mesh_url:
+        rel = mesh_url.split("/api/", 1)[-1] if "/api/" in mesh_url else mesh_url.lstrip("/")
+        if rel.startswith("modeling/projects/"):
+            parts = rel.split("/")
+            # modeling/projects/{pid}/files/{file}
+            if len(parts) >= 4 and parts[2] == "files":
+                p = MODEL_DIR / parts[1] / parts[3]
+                if p.is_file():
+                    return p
+        if rel.startswith("mesh/"):
+            parts = rel.split("/")
+            if len(parts) >= 3:
+                p = MESH_DIR / parts[1] / parts[2]
+                if p.is_file():
+                    return p
+    return None
+
+
+def open_mesh_in_blender_gui(
+    mesh_url: str | None = None,
+    project_id: str | None = None,
+    object_id: str | None = None,
+    video_id: str | None = None,
+    filename: str = "mesh.obj",
+    blender_path: str | None = None,
+) -> dict[str, Any]:
+    """Launch Blender GUI with the mesh file (Windows: blender-launcher.exe path)."""
+    exe = resolve_blender_path(blender_path)
+    if not exe:
+        return {
+            "status": "error",
+            "message": "Blender not found. Set BLENDER_EXECUTABLE_PATH in .env",
+        }
+
+    path = resolve_mesh_path(mesh_url, project_id, object_id, video_id, filename)
+    if not path:
+        return {"status": "error", "message": "Mesh file not found on disk"}
+
+    try:
+        subprocess.Popen(
+            [exe, str(path.resolve())],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            close_fds=True,
+        )
+        return {
+            "status": "success",
+            "message": f"Opened Blender with {path.name}",
+            "path": str(path),
+            "blender": exe,
+        }
+    except Exception as exc:
+        return {"status": "error", "message": str(exc)}
 
 
 def refine_project_mesh(

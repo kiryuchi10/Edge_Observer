@@ -1,0 +1,13 @@
+<mxfile host="app.diagrams.net" modified="1" agent="edge-reader" version="22.1.0" type="device">
+  <diagram id="06_multi_camera_stitch" name="06 — Multi-camera stitch → 3D (real config)">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="2" value="flowchart LR&#10;    CAM[&quot;Camera images\nreal capture&quot;] --&gt; CFG[&quot;config/\nhomo + stitch JSON&quot;]&#10;    CFG --&gt; ST[&quot;2D panorama stitch&quot;]&#10;    ST --&gt; MESH[&quot;Height mesh\nOpen3D&quot;]&#10;    MESH --&gt; BL[&quot;Blender export\nGLB / OBJ / FBX&quot;]" style="text;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=8;fontFamily=Helvetica;fontSize=12;" vertex="1" parent="1">
+      <mxGeometry x="40" y="40" width="600" height="160" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>
+  </diagram>
+</mxfile>

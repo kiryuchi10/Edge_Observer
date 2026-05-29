@@ -1,0 +1,39 @@
+{
+  "data_mode": "real",
+  "use_mock_data": false,
+  "description": "Use calibrated homography/stitch JSON + real camera images or video frames. Set use_mock_data true only for synthetic point-cloud demos.",
+  "config_paths": {
+    "homo_params": "homo_params.json",
+    "stitch_params": "stitch_params.json",
+    "trans_params": "trans_params.json"
+  },
+  "stitch": {
+    "farm_key": "farm",
+    "stitch_group": "Img_Stitch",
+    "rotate_output_degrees": 90,
+    "panorama_size": [2300, 1300],
+    "feature_type": "sift",
+    "auto_homography_if_missing": true
+  },
+  "mesh_extraction": {
+    "method": "height_from_panorama",
+    "grid_step": 4,
+    "depth_scale": 0.008,
+    "voxel_size": 0.02,
+    "poisson_depth": 9,
+    "merge_distance": 0.01
+  },
+  "blender_export": {
+    "enabled": true,
+    "format": "glb",
+    "decimate_ratio": 0.85,
+    "note": "Set BLENDER_EXECUTABLE_PATH in .env for headless refine"
+  },
+  "camera_members": {
+    "lamp01": "reference",
+    "lamp02": "left",
+    "lamp03": "center",
+    "lamp04": "right",
+    "lamp05": "far_right"
+  }
+}

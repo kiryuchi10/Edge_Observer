@@ -8,6 +8,8 @@ from fastapi.staticfiles import StaticFiles
 
 from .api.aiml_modules import router as aiml_router
 from .api.neuralrecon_jobs import router as neuralrecon_jobs_router
+from .api.neuralrecon_webcam import router as neuralrecon_webcam_router
+from .api.routes_blender import router as blender_router
 from .api.v1 import api_router
 from .api.v1.edge_vision import router as edge_vision_router
 from .db.session import init_db
@@ -16,7 +18,7 @@ from .integrations.webcam3d_mount import register_webcam3d_routes
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-load_dotenv()
+load_dotenv(REPO_ROOT / ".env")
 
 
 @asynccontextmanager
@@ -45,11 +47,21 @@ app.add_middleware(
 )
 
 app.include_router(api_router)
+app.include_router(blender_router)
 app.include_router(edge_vision_router)
 app.include_router(neuralrecon_jobs_router)
 app.include_router(aiml_router)
+app.include_router(neuralrecon_webcam_router, prefix="/api")
 register_legacy_mvp_routes(app)
 register_webcam3d_routes(app)
+
+_mesh_webcam = REPO_ROOT / "backend" / "data" / "neuralrecon_webcam" / "meshes"
+_mesh_webcam.mkdir(parents=True, exist_ok=True)
+app.mount(
+    "/static/neuralrecon_meshes",
+    StaticFiles(directory=str(_mesh_webcam)),
+    name="neuralrecon-webcam-meshes",
+)
 
 _dashboards = REPO_ROOT / "frontend" / "reference-dashboards"
 if _dashboards.is_dir():
@@ -68,7 +80,10 @@ async def root() -> dict[str, str]:
         "health": "/api/v1/health",
         "webcam3d_health": "/api/health",
         "neuralrecon_dashboard": "/dashboards/neuralrecon_dashboard.html",
+        "neuralrecon_webcam_3d_dashboard": "/dashboards/neuralrecon_webcam_3d_dashboard.html",
         "vision3d_mcp_dashboard": "/dashboards/vision3d_mcp_platform_dashboard.html",
+        "webcam_reconstruction": "/api/reconstruction/start",
+        "webcam_metrics": "/api/metrics/pipeline",
         "aiml_info": "/api/aiml/info",
         "reconstruction_jobs": "/api/jobs",
         "platform": "/api/v1/devices",

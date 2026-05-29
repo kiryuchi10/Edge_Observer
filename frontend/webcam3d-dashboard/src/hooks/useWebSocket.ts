@@ -16,7 +16,7 @@ export function useWebSocket(videoId: string | null) {
         setStatus(message.stage || "idle");
       }
     };
-    ws.onerror = () => addLog("WebSocket error (is webcam3d-backend on :8010?)", "error");
+    ws.onerror = () => addLog("WebSocket error (is unified backend on :8000?)", "error");
     return () => ws.close();
   }, [videoId]);
 }

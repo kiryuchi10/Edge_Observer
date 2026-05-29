@@ -10,9 +10,9 @@ class ExtractFramesRequest(BaseModel):
 class ReconstructRequest(BaseModel):
     video_id: str
     feature_type: str = "SIFT"
-    max_frames: int = Field(default=30, ge=2, le=300)
-    mesh_depth: int = Field(default=8, ge=5, le=12)
-    voxel_size: float = Field(default=0.02, gt=0)
+    max_frames: int = Field(default=40, ge=2, le=1000)
+    mesh_depth: int = Field(default=8, ge=1, le=12)
+    voxel_size: float = Field(default=0.02, gt=0, le=1.0)
 
 # TODO:
 # - Add reconstruction_mode: sparse_sfm / colmap / depth / aruco.

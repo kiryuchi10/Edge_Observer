@@ -1,21 +1,25 @@
 import FaceMeshVideoOverlay from "../components/FaceMeshVideoOverlay";
+import FaceMeshWhyBanner from "../components/FaceMeshWhyBanner";
 import MeshViewer3D from "../components/MeshViewer3D";
+import OpenInBlenderButton from "../components/OpenInBlenderButton";
 import { usePipelineStore } from "../store/pipelineStore";
 
 export default function FaceMeshOverlayPage() {
-  const { meshUrl } = usePipelineStore();
+  const { meshUrl, projectId, videoId } = usePipelineStore();
+
   return (
     <div className="space-y-4">
-      <header className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-        <h2 className="text-xl font-bold text-white">Face Mesh Overlay</h2>
-        <p className="text-sm text-slate-400">
-          Select nose / eyes / cheeks / mouth regions, then build a 3D mesh or save training samples.
-        </p>
-      </header>
+      <FaceMeshWhyBanner />
       <FaceMeshVideoOverlay />
       {meshUrl ? (
         <section>
-          <h3 className="mb-2 text-lg font-semibold text-white">Generated face mesh preview</h3>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-semibold text-white">Generated face mesh preview</h3>
+            <OpenInBlenderButton meshUrl={meshUrl} projectId={projectId} videoId={videoId} />
+          </div>
+          <p className="mb-2 text-xs text-slate-400">
+            Colored fragments = separate extruded regions. In Blender you can merge, sculpt, and add a skin material.
+          </p>
           <MeshViewer3D />
         </section>
       ) : null}

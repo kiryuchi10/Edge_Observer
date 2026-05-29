@@ -1,13 +1,18 @@
 *.mp4
 *.pyc
-*.idea
+.idea/
 *.npy
-result/result/
-result/result_fake/
-result/dataset_result/
+result/
 params/
 dataset/
 calib_params_Mathe/
 calib_params_Arie/
-calib_params_office_farm/   
+calib_params_office_farm/
 __pycache__/
+
+# Secrets only — config/*.json stays tracked (small pipeline settings)
+.env
+.env.*
+
+# Large rendered outputs (parent repo also enforces 5 MiB pre-commit)
+*.gif

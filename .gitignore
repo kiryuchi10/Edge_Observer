@@ -3,13 +3,29 @@
 # ================================
 .env
 .env.*
+!.env.example
 
 # ================================
-# Data
+# High-volume data policy
+# - Paths below are always ignored.
+# - Other files: pre-commit blocks staged files >= 5 MiB (see scripts/git-hooks/).
+#   Enable once: git config core.hooksPath scripts/git-hooks
 # ================================
+
+# Raw / tabular / archives (typically large)
 data/
 datasets/
 papers/
+docker/data/
+docker/volumes/
+outputs/
+checkpoints/
+logs/
+imports/zip-sources/**/dataset/
+imports/zip-sources/**/result/
+vendor/**/dataset/
+vendor/**/result/
+
 *.csv
 *.tsv
 *.parquet
@@ -17,16 +33,64 @@ papers/
 *.hdf5
 *.pkl
 *.joblib
+*.npy
+*.npz
 *.zip
 *.tar
 *.gz
 *.7z
+*.rar
+
+# Video / audio
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.wmv
+*.flv
+*.wav
+*.flac
+
+# 3D / point clouds / meshes
+*.ply
+*.obj
+*.stl
+*.off
+*.glb
+*.gltf
+*.fbx
+*.dae
+*.pcd
+*.las
+*.laz
+
+# ML weights / checkpoints
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.pb
+
+# Duplicate local tree (hyphen dir is source of truth; underscore copy = runtime + mistaken add)
+apps/webcam3d_backend/
+
+# App runtime artifacts
+apps/backend-api/data/
+apps/webcam3d-backend/uploads/
+apps/webcam3d-backend/frames/
+apps/webcam3d-backend/meshes/
+apps/webcam3d-backend/models/
+apps/webcam3d-backend/face_mesh_training/
+apps/webcam3d-backend/logs/
+
 # ================================
 # Markdown policy
 # ================================
 *.md
 !README.md
-
+!docs/DASHBOARD_AIML_INTEGRATION.md
 
 # ================================
 # Python cache / virtual env
@@ -54,41 +118,8 @@ coverage/
 # ================================
 *.log
 *.tmp
-logs/
-outputs/
-checkpoints/
 
 # ================================
-# Data / large files
-# ================================
-data/
-datasets/
-papers/
-*.csv
-*.tsv
-*.parquet
-*.h5
-*.hdf5
-*.pkl
-*.joblib
-*.zip
-*.tar
-*.gz
-*.7z
-
-# ================================
-# Docker volumes / local data
-# ================================
-docker/data/
-docker/volumes/
-apps/backend-api/data/
-apps/webcam3d-backend/uploads/
-apps/webcam3d-backend/frames/
-apps/webcam3d-backend/meshes/
-apps/webcam3d-backend/models/
-apps/webcam3d-backend/face_mesh_training/
-apps/webcam3d-backend/logs/
-
 # Block noisy root-level run/test scripts (keep backend pytest tree)
 # ================================
 *run*.py
@@ -116,5 +147,13 @@ Thumbs.db
 !scripts/start_unified_demo.ps1
 !scripts/demo_fullstack_integration.py
 !scripts/demonstrate_all_features.ps1
-!docs/DASHBOARD_AIML_INTEGRATION.md
+!scripts/verify_p0_fixes.py
+!scripts/install_git_hooks.ps1
 *.sh
+
+# Images: allow small fixtures (<5 MiB) via hook; ignore common cache dirs only
+**/uploads/**/*.jpg
+**/uploads/**/*.jpeg
+**/uploads/**/*.png
+**/frames/**
+**/meshes/**

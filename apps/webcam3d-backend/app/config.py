@@ -16,7 +16,10 @@ FRONTEND_ORIGIN = "http://localhost:5173"
 # Blender headless (Windows Start Menu shortcut target)
 BLENDER_EXECUTABLE_PATH = os.environ.get(
     "BLENDER_EXECUTABLE_PATH",
-    r"C:\Program Files\Blender Foundation\Blender 4.5\blender-launcher.exe",
+    os.environ.get(
+        "BLENDER_EXECUTABLE",
+        r"C:\Program Files\Blender Foundation\Blender 4.5\blender-launcher.exe",
+    ),
 )
 
 for folder in [UPLOAD_DIR, FRAME_DIR, MESH_DIR, MODEL_DIR, FACE_MESH_TRAINING_DIR, LOG_DIR]:

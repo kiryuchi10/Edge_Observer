@@ -1,0 +1,5 @@
+flowchart LR
+    UI["Browser UI\n:5173 / :5175"] -->|"HTTP /api/*"| BE["webcam3d-backend\n:8010"]
+    UI -->|"WebSocket"| BE
+    UI -. "optional" .-> MCP["MCP / Platform API\n:8000"]
+    BE --> DB[("Local DB / files / cache")]

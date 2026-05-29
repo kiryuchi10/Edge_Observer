@@ -31,6 +31,20 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
+def _safe_avg_nn_distance(pcd, fallback: float = 0.02) -> float:
+    """Open3D version-safe mean nearest-neighbour distance for ball-pivot radii."""
+    try:
+        if hasattr(pcd, "compute_nearest_neighbor_distance"):
+            distances = np.asarray(pcd.compute_nearest_neighbor_distance())
+        elif hasattr(pcd, "computeNearestNeighborDistance"):
+            distances = np.asarray(pcd.computeNearestNeighborDistance())
+        else:
+            return fallback
+        return float(np.mean(distances)) if len(distances) > 0 else fallback
+    except Exception:
+        return fallback
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Dataclasses for typed pipeline
 # ─────────────────────────────────────────────────────────────────────────────
@@ -86,9 +100,8 @@ class MeshExtractor:
         pcd.estimate_normals(search_param=o3d.geometry.KDTreeSearchParamHybrid(radius=0.05, max_nn=30))
 
         # Ball pivoting surface reconstruction
-        distances = pcd.computeNearestNeighborDistance()
-        avg_dist = sum(distances) / len(distances)
-        radii = [avg_dist * 2, avg_dist * 4, avg_dist * 8]
+        avg_dist = _safe_avg_nn_distance(pcd)
+        radii = [avg_dist, avg_dist * 2, avg_dist * 4]
 
         mesh = o3d.geometry.TriangleMesh.create_from_point_cloud_ball_pivoting(
             pcd, o3d.utility.DoubleVector(radii)
@@ -215,7 +228,12 @@ class MeshStitcher:
                 merged = merged + current
 
         # Clean up and consolidate
-        merged.merge_duplicated_vertices()
+        if hasattr(merged, "merge_close_vertices"):
+            merged.merge_close_vertices(1e-4)
+        elif hasattr(merged, "merge_duplicated_vertices"):
+            merged.merge_duplicated_vertices()
+        else:
+            merged.remove_duplicated_vertices()
         merged.remove_degenerate_triangles()
         merged.remove_duplicated_triangles()
 
@@ -441,8 +459,15 @@ class MeshPipeline:
             alignments.append(align)
             logger.info(f"  Alignment {i}: fitness={align.fitness:.3f}, RMSE={align.inlier_rmse:.4f}")
 
-        # Step 3: Stitch all meshes
-        merged = self.stitcher.stitch(meshes, alignments)
+        identity = AlignmentResult(
+            transformation=np.eye(4).tolist(),
+            fitness=1.0,
+            inlier_rmse=0.0,
+            correspondences=len(ref_mesh.vertices),
+            converged=True,
+        )
+        stitch_alignments = [identity] + alignments
+        merged = self.stitcher.stitch(meshes, stitch_alignments)
         logger.info(f"  Stitched: {len(merged.vertices)} vertices, {len(merged.faces)} faces")
 
         # Step 4: Export + Blender refinement
@@ -453,7 +478,7 @@ class MeshPipeline:
 
         return StitchResult(
             merged_mesh=merged,
-            alignments=alignments,
+            alignments=stitch_alignments,
             total_vertices=len(merged.vertices),
             total_faces=len(merged.faces),
             processing_time_ms=elapsed,
@@ -503,12 +528,12 @@ def process_views(view_clouds: list[dict[str, Any]], **kwargs) -> dict[str, Any]
             "output_path": result.output_path,
             "alignments": [
                 {
-                    "view_id": m.metadata.get("view_id", f"view_{i}"),
+                    "view_id": view_clouds[i].get("view_id", f"view_{i}") if i < len(view_clouds) else f"view_{i}",
                     "fitness": a.fitness,
                     "inlier_rmse": a.inlier_rmse,
                     "converged": a.converged,
                 }
-                for i, (m, a) in enumerate(zip(result.merged_mesh.metadata.get("meshes", []), result.alignments))
+                for i, a in enumerate(result.alignments)
             ],
             "note": "For production: connect to worker/Open3D cluster for GPU acceleration",
         }
@@ -525,3 +550,8 @@ def library_info() -> dict[str, Any]:
         "requires": ["open3d", "numpy", "blender"],
         "note": "Set BLENDER_EXECUTABLE_PATH for Blender refinement",
     }
+
+
+def stitch_views(view_clouds: list[dict[str, Any]], **kwargs) -> dict[str, Any]:
+    """MCP alias for mesh/stitch-views → delegates to process_views."""
+    return process_views(view_clouds, **kwargs)
