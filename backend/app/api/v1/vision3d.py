@@ -29,7 +29,7 @@ from typing import Any, Optional
 from fastapi import APIRouter, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 
-router = APIRouter(prefix="/api/v1/vision3d", tags=["vision3d"])
+router = APIRouter(tags=["vision3d"])
 
 # ── Service import ──────────────────────────────────────────────
 try:
