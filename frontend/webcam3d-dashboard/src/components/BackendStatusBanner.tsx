@@ -21,9 +21,14 @@ export default function BackendStatusBanner() {
   if (!status || status.ok) return null;
 
   return (
-    <div className="mb-4 rounded-xl border border-amber-500/50 bg-amber-950/80 px-4 py-3 text-sm text-amber-100">
+    <div className="mb-4 rounded-xl border border-orange-400/50 bg-gradient-to-r from-[#5a2508]/90 to-[#7a2f09]/90 px-4 py-3 text-sm text-amber-50 shadow-[0_8px_18px_rgba(249,115,22,0.25)]">
       <p className="font-semibold">Backend not connected</p>
       <p className="mt-1 text-amber-200/90">{status.message}</p>
+      <ol className="mt-2 list-decimal pl-5 text-xs text-amber-100/90">
+        <li>Run <code className="rounded bg-black/25 px-1">.\scripts\start_webcam3d_demo.ps1</code></li>
+        <li>Check <code className="rounded bg-black/25 px-1">http://127.0.0.1:8010/api/health</code></li>
+        <li>Refresh UI on <code className="rounded bg-black/25 px-1">http://localhost:5173</code></li>
+      </ol>
       <p className="mt-2 text-xs text-amber-300/80">
         MCP on port 8000 is optional. Face Mesh + Build need only 8010 + this UI (5173).
       </p>

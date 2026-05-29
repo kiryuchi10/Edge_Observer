@@ -72,5 +72,13 @@ async def process(request: ProcessRequest) -> dict:
 
 @router.post("/demo")
 async def demo(n_views: int = 3, points_per_view: int = 500) -> dict:
+    """Synthetic point clouds only — prefer POST /api/v1/multi-camera-stitch/run for real images."""
     views = generate_demo_views(n=n_views, points_per_view=points_per_view)
-    return {"status": "success", "n_views": len(views), "views": views}
+    return {
+        "status": "success",
+        "data_mode": "mock_synthetic",
+        "n_views": len(views),
+        "views": views,
+        "prefer_real_pipeline": "/api/v1/multi-camera-stitch/run",
+        "note": "Mock demo for ICP/mesh stitch testing. Multi-camera 2D stitch uses real config at multi-camera-stitch/run.",
+    }

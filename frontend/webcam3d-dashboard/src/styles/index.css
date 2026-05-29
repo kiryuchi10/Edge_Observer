@@ -2,5 +2,9 @@
 @tailwind components;
 @tailwind utilities;
 html, body, #root { min-height: 100%; }
-body { margin: 0; background: #020617; }
+body {
+  margin: 0;
+  background: radial-gradient(circle at top, #3c2a1d 0%, #20140d 45%, #120b08 100%);
+  color: #fff7ed;
+}
 * { box-sizing: border-box; }

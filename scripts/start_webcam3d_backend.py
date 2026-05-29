@@ -8,6 +8,8 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 BACKEND = REPO / "apps" / "webcam3d-backend"
 os.chdir(BACKEND)
+if str(REPO) not in sys.path:
+    sys.path.insert(0, str(REPO))
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 

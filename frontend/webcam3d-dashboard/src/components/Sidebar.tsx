@@ -14,18 +14,18 @@ export default function Sidebar({ activeItem, setActiveItem, isRecording }: Prop
     { id: "validation" as Item, label: "Validation", icon: CheckCircle },
     { id: "docs" as Item, label: "Documents", icon: FileText },
   ];
-  return <aside className="w-64 shrink-0 border-r border-slate-800 bg-slate-950 p-5">
-    <div className="mb-8 rounded-2xl bg-slate-900 p-4">
-      <h1 className="text-xl font-bold text-white">Webcam3D Studio</h1>
-      <p className="text-xs text-slate-400">Stitch • Mesh • MCP Modeling</p>
+  return <aside className="w-64 shrink-0 border-r border-amber-800/40 bg-[#1a120c] p-5">
+    <div className="mb-8 rounded-2xl border border-amber-700/40 bg-gradient-to-br from-[#2f1f13] to-[#3f2a19] p-4">
+      <h1 className="text-xl font-bold text-amber-100">Webcam3D Studio</h1>
+      <p className="text-xs text-amber-200/70">Stitch • Mesh • MCP Modeling</p>
     </div>
     <nav className="space-y-2">
-      {items.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => setActiveItem(id)} className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition ${activeItem === id ? "bg-blue-600 text-white shadow-lg" : "text-slate-300 hover:bg-slate-900"}`}>
+      {items.map(({ id, label, icon: Icon }) => <button key={id} onClick={() => setActiveItem(id)} className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition ${activeItem === id ? "bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-lg shadow-orange-900/40" : "text-amber-100/80 hover:bg-[#2a1d13]"}`}>
         <Icon size={18}/><span>{label}</span>
       </button>)}
     </nav>
-    <div className={`mt-8 rounded-xl px-4 py-3 text-sm ${isRecording ? "bg-red-950 text-red-200" : "bg-slate-900 text-slate-400"}`}>
-      <span className={`mr-2 inline-block h-3 w-3 rounded-full ${isRecording ? "animate-pulse bg-red-500" : "bg-slate-600"}`}/>
+    <div className={`mt-8 rounded-xl px-4 py-3 text-sm ${isRecording ? "border border-red-500/50 bg-red-950/70 text-red-200" : "border border-amber-700/30 bg-[#2c1d12] text-amber-200/70"}`}>
+      <span className={`mr-2 inline-block h-3 w-3 rounded-full ${isRecording ? "animate-pulse bg-red-500" : "bg-amber-500/70"}`}/>
       {isRecording ? "RECORDING" : "IDLE"}
     </div>
   </aside>;

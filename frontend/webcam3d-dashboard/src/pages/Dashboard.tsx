@@ -7,6 +7,8 @@ import ControlPanel from "../components/ControlPanel";
 import MetricsPanel from "../components/MetricsPanel";
 import LogPanel from "../components/LogPanel";
 import MeshViewer3D from "../components/MeshViewer3D";
+import VideoPreviewPanel from "../components/VideoPreviewPanel";
+import MultiCameraStitchPanel from "../components/MultiCameraStitchPanel";
 import FaceMeshOverlayPage from "./FaceMeshOverlayPage";
 import BackendStatusBanner from "../components/BackendStatusBanner";
 import { usePipelineStore } from "../store/pipelineStore";
@@ -15,7 +17,7 @@ import { useWebSocket } from "../hooks/useWebSocket";
 const TITLES: Record<SidebarItem, { title: string; subtitle: string }> = {
   webcam: { title: "Webcam / Record", subtitle: "Record video and extract frames for reconstruction." },
   faceMesh: { title: "Face Mesh Overlay", subtitle: "Selectable polygon mesh over live webcam video." },
-  stitch: { title: "Stitch", subtitle: "Panorama / pair stitch diagnostics (edge-agent)." },
+  stitch: { title: "Multi-camera stitch", subtitle: "Real config homography → 2D panorama → 3D mesh (Blender GLB/OBJ)." },
   mesh: { title: "3D / Mesh", subtitle: "Preview reconstructed or command-generated meshes." },
   modeling: { title: "MCP 3D Commands", subtitle: "Open3D primitives via natural-language commands." },
   validation: { title: "Validation", subtitle: "Quality checks and reconstruction recommendations." },
@@ -36,10 +38,14 @@ export default function Dashboard() {
         <section className="col-span-12 space-y-5 xl:col-span-3">
           {(activeItem === "webcam" || activeItem === "mesh") && <WebcamRecorder />}
           {(activeItem === "webcam" || activeItem === "stitch") && <UploadPanel />}
+          {(activeItem === "webcam" || activeItem === "mesh" || activeItem === "stitch") && <VideoPreviewPanel />}
           <MetricsPanel />
         </section>
         <section className="col-span-12 space-y-5 xl:col-span-6">
-          {(activeItem === "mesh" || activeItem === "modeling" || activeItem === "webcam") && <MeshViewer3D />}
+          {activeItem === "stitch" && <MultiCameraStitchPanel />}
+          {(activeItem === "mesh" || activeItem === "modeling" || activeItem === "webcam" || activeItem === "stitch") && (
+            <MeshViewer3D />
+          )}
           <LogPanel />
         </section>
         <section className="col-span-12 space-y-5 xl:col-span-3">
@@ -50,16 +56,16 @@ export default function Dashboard() {
     );
 
   return (
-    <div className="flex min-h-screen bg-slate-950 text-slate-100">
+    <div className="flex min-h-screen bg-gradient-to-br from-[#1b130c] via-[#2a1a0e] to-[#120d08] text-amber-50">
       <Sidebar activeItem={activeItem} setActiveItem={setActiveItem} isRecording={status === "recording"} />
       <main className="flex-1 overflow-y-auto p-6">
-        <header className="mb-5 flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900 p-5">
+        <header className="mb-5 flex items-center justify-between rounded-2xl border border-amber-700/40 bg-gradient-to-r from-[#2f1f13] to-[#3b2818] p-5 shadow-[0_10px_30px_rgba(245,158,11,0.15)]">
           <div>
-            <h1 className="text-2xl font-bold">{meta.title}</h1>
-            <p className="text-sm text-slate-400">{meta.subtitle}</p>
+            <h1 className="text-2xl font-bold text-amber-100">{meta.title}</h1>
+            <p className="text-sm text-amber-200/70">{meta.subtitle}</p>
           </div>
-          <div className="text-right text-xs text-slate-400">
-            <p>Status: <b className="text-blue-300">{status}</b></p>
+          <div className="text-right text-xs text-amber-200/75">
+            <p>Status: <b className="text-orange-300">{status}</b></p>
             <p>Video: {videoId || "none"}</p>
             <p>Project: {projectId || "none"}</p>
           </div>
