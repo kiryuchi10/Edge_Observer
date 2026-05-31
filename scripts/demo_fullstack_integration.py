@@ -20,6 +20,9 @@ DB_PATH = REPO / "backend" / "data" / "backend.db"
 REPORT_DIR = REPO / "outputs" / "reports"
 MESH_STORE = REPO / "apps" / "webcam3d-backend" / "meshes"
 QC_MESH_OUT = REPO / "outputs" / "meshes" / "qc_stitch"
+FIXTURE_DIR = REPO / "fixtures" / "edge_observer"
+FIXTURE_MESH_INVENTORY = FIXTURE_DIR / "mesh_inventory.json"
+FIXTURE_PIPELINE = FIXTURE_DIR / "pipeline_fixtures.json"
 
 AIML_MODULES = [
     ("apps.backend.services.core.text_nlp", REPO / "apps" / "backend"),
@@ -366,6 +369,39 @@ def check_reconstruction_assets_qc() -> bool:
     """QC stored meshes / frames without requiring live upload."""
     section("4. QA/QC - Reconstruction assets on disk")
     passed = True
+
+    if FIXTURE_MESH_INVENTORY.is_file():
+        inv = json.loads(FIXTURE_MESH_INVENTORY.read_text(encoding="utf-8"))
+        obj = next((x for x in inv if x.get("file") == "mesh.obj"), inv[0] if inv else {})
+        ok(
+            f"Edge Observer fixtures: mesh_inventory.json "
+            f"({obj.get('vertices', '?')} verts, {obj.get('faces', '?')} faces)"
+        )
+        record("reconstruction_assets", "edge_observer_fixtures", "pass", str(FIXTURE_MESH_INVENTORY))
+        QA_REPORT["edge_observer_fixtures"] = str(FIXTURE_MESH_INVENTORY.relative_to(REPO))
+        local_mesh = REPO / "data" / "meshes" / "fixtures" / "mesh.obj"
+        if local_mesh.is_file():
+            ok(f"  Local mesh fixture: {local_mesh.relative_to(REPO)}")
+        else:
+            warn("  Copy mesh.obj to data/meshes/fixtures/ for full Mesh QA (gitignored)")
+            QA_REPORT["action_items"].append(
+                "Copy mesh_outputs zip into data/meshes/fixtures/ (see fixtures/edge_observer/README.md)"
+            )
+    else:
+        warn(f"Missing {FIXTURE_MESH_INVENTORY}")
+        record("reconstruction_assets", "edge_observer_fixtures", "warn", "missing inventory")
+
+    if FIXTURE_PIPELINE.is_file():
+        pipe = json.loads(FIXTURE_PIPELINE.read_text(encoding="utf-8"))
+        pruned = pipe.get("overlap_graph", {}).get("pruned_views", [])
+        ok(f"Pipeline fixture: {len(pipe.get('stages', []))} stages; pruned_views={pruned}")
+        record("reconstruction_assets", "pipeline_fixture", "pass", str(len(pruned)))
+    else:
+        record("reconstruction_assets", "pipeline_fixture", "warn", "missing")
+
+    QA_REPORT["action_items"].append(
+        "Claude implementation: docs/claude/00_EDGE_OBSERVER_CLAUDE_MASTER.md + WIS-01..05"
+    )
 
     if MESH_STORE.is_dir():
         mesh_objs = list(MESH_STORE.glob("*/mesh.obj"))

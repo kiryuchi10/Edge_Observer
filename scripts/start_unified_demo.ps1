@@ -14,10 +14,7 @@ Set-Location $RepoRoot
 $py = Join-Path $RepoRoot ".venv\Scripts\python.exe"
 if (-not (Test-Path $py)) { throw "Missing .venv — run: python -m venv .venv; pip install -r requirements.txt" }
 
-# edge_agent import path (apps.edge_agent)
-if (-not (Test-Path (Join-Path $RepoRoot "apps\edge_agent"))) {
-    cmd /c mklink /J "$RepoRoot\apps\edge_agent" "$RepoRoot\apps\edge-agent" | Out-Null
-}
+# apps.edge_agent compatibility shims live at apps/edge_agent/ (no junction needed).
 
 function Ensure-Port($port, $script, $label) {
     $c = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
@@ -35,11 +32,11 @@ function Ensure-Port($port, $script, $label) {
 
 Ensure-Port 8000 (Join-Path $RepoRoot "scripts\start_unified_backend.py") "unified-backend"
 
-$vite5173 = Join-Path $RepoRoot "frontend\webcam3d-dashboard\node_modules\.bin\vite.cmd"
+$vite5173 = Join-Path $RepoRoot "frontend\node_modules\.bin\vite.cmd"
 if (-not (Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyContinue)) {
     if (Test-Path $vite5173) {
         Start-Process -FilePath $vite5173 -ArgumentList @("dev", "--host", "127.0.0.1", "--port", "5173") `
-            -WorkingDirectory (Join-Path $RepoRoot "frontend\webcam3d-dashboard") -WindowStyle Minimized
+            -WorkingDirectory (Join-Path $RepoRoot "frontend") -WindowStyle Minimized
         Start-Sleep -Seconds 3
     }
 }

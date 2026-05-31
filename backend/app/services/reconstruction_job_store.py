@@ -140,7 +140,7 @@ async def run_job_async(job_id: str) -> None:
         return
 
     try:
-        from apps.edge_agent.app.services.vision_3d_pipeline import Vision3DPipeline
+        from app.services.vision.vision_3d_pipeline import Vision3DPipeline
 
         _append_log(job_id, f"Vision3DPipeline.run video={video_path}")
 

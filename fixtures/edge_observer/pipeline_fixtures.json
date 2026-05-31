@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "description": "Metadata-only pipeline states for Edge Observer 3D workbench. No video bytes, no mesh binaries.",
+  "session_id": "recon_fixture_001",
+  "target": {
+    "target_id": "target_face_001",
+    "label": "selected_face",
+    "status": "tracking",
+    "observations": 24,
+    "accepted_views": 9,
+    "rejected_views": 15,
+    "quality_score": 82.5
+  },
+  "stages": [
+    {"stage": "frame_quality_gate", "progress": 100, "accepted": 9, "rejected": 15},
+    {"stage": "segmentation", "progress": 100, "masks_total": 24},
+    {"stage": "target_tracking", "progress": 100, "mean_mask_iou": 0.78},
+    {"stage": "pose_estimation", "progress": 100, "mean_pose_confidence": 0.71},
+    {"stage": "surface_atlas_2d", "progress": 85, "atlas_tiles": 9, "mean_overlap_score": 0.62},
+    {"stage": "point_cloud_tsdf", "progress": 70, "points_before_filter": 18420, "points_after_filter": 11240},
+    {"stage": "mesh_extract", "progress": 100, "vertices": 5421, "faces": 10625},
+    {"stage": "overlap_prune", "progress": 100, "removed_vertices": 890, "removed_faces": 1640},
+    {"stage": "blender_export", "progress": 0, "status": "pending"}
+  ],
+  "overlap_graph": {
+    "nodes": ["view_0", "view_1", "view_2", "view_3", "view_4", "view_5", "view_6", "view_7", "view_8"],
+    "edges": [
+      {"a": "view_0", "b": "view_1", "shared_feature_count": 142, "plane_agreement": 0.81},
+      {"a": "view_0", "b": "view_2", "shared_feature_count": 118, "plane_agreement": 0.76},
+      {"a": "view_1", "b": "view_2", "shared_feature_count": 156, "plane_agreement": 0.84},
+      {"a": "view_2", "b": "view_3", "shared_feature_count": 91, "plane_agreement": 0.69},
+      {"a": "view_3", "b": "view_4", "shared_feature_count": 44, "plane_agreement": 0.41},
+      {"a": "view_4", "b": "view_5", "shared_feature_count": 28, "plane_agreement": 0.22}
+    ],
+    "pruned_views": ["view_4", "view_5"],
+    "prune_reason": "insufficient pairwise overlap (features/planes below threshold)"
+  },
+  "mesh_qa": {
+    "fixture_ref": "fixtures/edge_observer/mesh_inventory.json",
+    "quality_score": 76.0,
+    "watertight": false,
+    "connected_components": 3,
+    "non_manifold_edges": 12
+  },
+  "artifacts": [
+    {"format": "obj", "path_local": "data/meshes/fixtures/mesh.obj", "gitignored": true},
+    {"format": "ply", "path_local": "data/meshes/fixtures/mesh.ply", "gitignored": true},
+    {"format": "stl", "path_local": "data/meshes/fixtures/mesh.stl", "gitignored": true},
+    {"format": "pointcloud_ply", "path_local": "data/meshes/fixtures/pointcloud.ply", "gitignored": true}
+  ]
+}

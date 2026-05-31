@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: Edge Observer 3D Reconstruction API
+  version: 0.1.0
+paths:
+  /api/segmentation/run:
+    post:
+      summary: Run segmentation on a frame
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                frame_id: { type: string }
+                mode: { type: string, enum: [object, face, person, auto] }
+      responses:
+        '200':
+          description: Segmentation masks
+  /api/selection/create:
+    post:
+      summary: Create selected target from a mask
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                frame_id: { type: string }
+                mask_id: { type: string }
+                label: { type: string }
+      responses:
+        '200':
+          description: Target created
+  /api/reconstruction/start-selected:
+    post:
+      summary: Start reconstruction for selected target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                target_id: { type: string }
+                mode: { type: string, enum: [demo, neuralrecon, open3d, tsdf] }
+                min_views: { type: integer, default: 9 }
+      responses:
+        '200':
+          description: Reconstruction session started
+  /api/mesh/artifacts:
+    get:
+      summary: List mesh artifacts
+      responses:
+        '200':
+          description: Mesh artifact list
+  /api/blender/open:
+    post:
+      summary: Open Blender or import latest mesh into Blender
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                mesh_id: { type: string }
+                blender_path: { type: string }
+      responses:
+        '200':
+          description: Blender launch status

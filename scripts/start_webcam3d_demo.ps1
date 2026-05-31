@@ -25,20 +25,20 @@ function Ensure-Port($port, $startArgs, $label) {
 
 Ensure-Port 8010 @("$RepoRoot\scripts\start_webcam3d_backend.py") "webcam3d-backend"
 
-$vite = Join-Path $RepoRoot "frontend\webcam3d-dashboard\node_modules\.bin\vite.cmd"
+$vite = Join-Path $RepoRoot "frontend\node_modules\.bin\vite.cmd"
 if (-not (Test-Path $vite)) {
     Write-Host "npm install (first time) ..."
-    Push-Location (Join-Path $RepoRoot "frontend\webcam3d-dashboard")
+    Push-Location (Join-Path $RepoRoot "frontend")
     npm install --no-fund --no-audit 2>&1 | Select-Object -Last 5
     Pop-Location
-    $vite = Join-Path $RepoRoot "frontend\webcam3d-dashboard\node_modules\.bin\vite.cmd"
+    $vite = Join-Path $RepoRoot "frontend\node_modules\.bin\vite.cmd"
 }
 
 $conn5173 = Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyContinue
 if (-not $conn5173) {
     Write-Host "Starting Vite dashboard on :5173 ..."
     Start-Process -FilePath $vite -ArgumentList @("dev", "--host", "127.0.0.1", "--port", "5173") `
-        -WorkingDirectory (Join-Path $RepoRoot "frontend\webcam3d-dashboard") -WindowStyle Minimized
+        -WorkingDirectory (Join-Path $RepoRoot "frontend") -WindowStyle Minimized
     Start-Sleep -Seconds 4
 } else {
     Write-Host "OK Vite on :5173"

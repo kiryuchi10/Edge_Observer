@@ -7,7 +7,7 @@ from typing import Any
 from fastapi import APIRouter, File, UploadFile
 from pydantic import BaseModel
 
-from apps.edge_agent.app.services import panorama_stitch, vision_stub
+from app.services.vision import panorama_stitch, vision_stub
 
 router = APIRouter(prefix="/v1/vision", tags=["vision"])
 

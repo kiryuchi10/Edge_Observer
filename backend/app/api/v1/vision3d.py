@@ -33,7 +33,7 @@ router = APIRouter(tags=["vision3d"])
 
 # ── Service import ──────────────────────────────────────────────
 try:
-    from apps.edge_agent.app.services.vision_3d_pipeline import (
+    from app.services.vision.vision_3d_pipeline import (
         Vision3DPipeline,
         library_info,
     )

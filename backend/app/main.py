@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from .api.aiml_modules import router as aiml_router
 from .api.neuralrecon_jobs import router as neuralrecon_jobs_router
 from .api.neuralrecon_webcam import router as neuralrecon_webcam_router
+from .api.edge_observer import router as edge_observer_router
 from .api.routes_blender import router as blender_router
 from .api.v1 import api_router
 from .api.v1.edge_vision import router as edge_vision_router
@@ -47,6 +48,7 @@ app.add_middleware(
 )
 
 app.include_router(api_router)
+app.include_router(edge_observer_router, prefix="/api")
 app.include_router(blender_router)
 app.include_router(edge_vision_router)
 app.include_router(neuralrecon_jobs_router)

@@ -24,7 +24,7 @@ class JobCreate(BaseModel):
 async def jobs_health() -> dict[str, Any]:
     """Alias health for NeuralRecon + Vision3D reference dashboards."""
     try:
-        from apps.edge_agent.app.services.vision_3d_pipeline import library_info
+        from app.services.vision.vision_3d_pipeline import library_info
 
         v3d = library_info()
     except Exception:

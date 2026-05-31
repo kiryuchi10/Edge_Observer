@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webcam3d-dashboard
+  namespace: edge-reader
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: webcam3d-dashboard
+  template:
+    metadata:
+      labels:
+        app: webcam3d-dashboard
+    spec:
+      containers:
+        - name: frontend
+          image: ghcr.io/your-org/webcam3d-dashboard:latest
+          ports:
+            - containerPort: 80
+          env:
+            - name: VITE_API_BASE_URL
+              value: ""
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: webcam3d-dashboard
+  namespace: edge-reader
+spec:
+  selector:
+    app: webcam3d-dashboard
+  ports:
+    - port: 80
+      targetPort: 80
+  type: ClusterIP

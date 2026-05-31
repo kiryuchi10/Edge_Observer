@@ -14,7 +14,7 @@ router = APIRouter(prefix="/api/v1/video-stitch", tags=["video-stitch"])
 
 # Try to import the service
 try:
-    from apps.edge_agent.app.services.video_stitch_3d import (
+    from app.services.vision.video_stitch_3d import (
         BlenderSolidWorksExporter,
         FramePreprocessor,
         MeshReconstructor,

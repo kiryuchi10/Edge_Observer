@@ -162,14 +162,14 @@ async def blender_get_version() -> dict[str, Any]:
 
 async def mesh_stitch_views(view_clouds: list[dict[str, Any]]) -> dict[str, Any]:
     """Stitch multiple view pointclouds using simplified ICP demo."""
-    from apps.edge_agent.app.services.mesh_stitch import stitch_views
+    from app.services.vision.mesh_stitch import stitch_views
 
     return stitch_views(view_clouds)
 
 
 async def mesh_generate_demo(n_views: int = 3, points_per_view: int = 150) -> dict[str, Any]:
     """Generate synthetic views for mesh stitching demo."""
-    from apps.edge_agent.app.services.mesh_stitch import generate_demo_views
+    from app.services.vision.mesh_stitch import generate_demo_views
 
     views = generate_demo_views(n=n_views, points_per_view=points_per_view)
     return {"status": "success", "views": views}

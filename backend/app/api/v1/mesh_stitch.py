@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from apps.edge_agent.app.services.mesh_stitch import (
+from app.services.vision.mesh_stitch import (
     MeshPipeline,
     library_info,
     process_views,

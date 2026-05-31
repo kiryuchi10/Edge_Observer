@@ -76,6 +76,11 @@ vendor/**/result/
 # Duplicate local tree (hyphen dir is source of truth; underscore copy = runtime + mistaken add)
 apps/webcam3d_backend/
 
+# Local mesh binaries (copy from mesh_outputs zip; never commit)
+data/meshes/fixtures/
+
+# Committed fixture metadata lives at fixtures/edge_observer/
+
 # App runtime artifacts
 apps/backend-api/data/
 apps/webcam3d-backend/uploads/
@@ -90,6 +95,10 @@ apps/webcam3d-backend/logs/
 # ================================
 *.md
 !README.md
+!docs/**/*.md
+!apps/README.md
+!frontend/README.md
+!k8s/README.md
 !docs/DASHBOARD_AIML_INTEGRATION.md
 
 # ================================

@@ -21,11 +21,11 @@ Ensure-Port 8000 @("$RepoRoot\scripts\start_unified_backend.py") "unified-backen
 Ensure-Port 8010 @("$RepoRoot\scripts\start_webcam3d_backend.py") "webcam3d-backend"
 Ensure-Port 8020 @("$RepoRoot\scripts\start_edge_agent.py") "edge-agent"
 
-$vite5173 = Join-Path $RepoRoot "frontend\webcam3d-dashboard\node_modules\.bin\vite.cmd"
+$vite5173 = Join-Path $RepoRoot "frontend\node_modules\.bin\vite.cmd"
 if (-not (Get-NetTCPConnection -LocalPort 5173 -State Listen -ErrorAction SilentlyContinue)) {
     if (Test-Path $vite5173) {
         Start-Process -FilePath $vite5173 -ArgumentList @("dev","--host","127.0.0.1","--port","5173") `
-            -WorkingDirectory (Join-Path $RepoRoot "frontend\webcam3d-dashboard") -WindowStyle Minimized
+            -WorkingDirectory (Join-Path $RepoRoot "frontend") -WindowStyle Minimized
         Start-Sleep -Seconds 3
     }
 }

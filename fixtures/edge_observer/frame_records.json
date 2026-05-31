@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "description": "Accepted vs rejected frame records for UI/debug (no image payloads).",
+  "frames": [
+    {"frame_id": "frame_001", "timestamp_ms": 0, "blur_score": 142.1, "feature_count": 512, "pose_confidence": 0.88, "mask_iou_prev": 1.0, "overlap_score": 1.0, "usable": true, "decision": "accepted"},
+    {"frame_id": "frame_002", "timestamp_ms": 120, "blur_score": 138.4, "feature_count": 498, "pose_confidence": 0.85, "mask_iou_prev": 0.82, "overlap_score": 0.71, "usable": true, "decision": "accepted"},
+    {"frame_id": "frame_003", "timestamp_ms": 240, "blur_score": 131.2, "feature_count": 476, "pose_confidence": 0.79, "mask_iou_prev": 0.76, "overlap_score": 0.64, "usable": true, "decision": "accepted"},
+    {"frame_id": "frame_004", "timestamp_ms": 360, "blur_score": 48.3, "feature_count": 122, "pose_confidence": 0.41, "mask_iou_prev": 0.52, "overlap_score": 0.31, "usable": false, "decision": "rejected", "reject_reason": "blur + low feature count"},
+    {"frame_id": "frame_005", "timestamp_ms": 480, "blur_score": 119.7, "feature_count": 401, "pose_confidence": 0.62, "mask_iou_prev": 0.48, "overlap_score": 0.18, "usable": false, "decision": "rejected", "reject_reason": "pose delta too small vs last accepted"},
+    {"frame_id": "frame_006", "timestamp_ms": 600, "blur_score": 127.5, "feature_count": 445, "pose_confidence": 0.74, "mask_iou_prev": 0.71, "overlap_score": 0.58, "usable": true, "decision": "accepted"},
+    {"frame_id": "frame_007", "timestamp_ms": 720, "blur_score": 125.0, "feature_count": 430, "pose_confidence": 0.70, "mask_iou_prev": 0.69, "overlap_score": 0.55, "usable": true, "decision": "accepted"},
+    {"frame_id": "frame_008", "timestamp_ms": 840, "blur_score": 22.1, "feature_count": 88, "pose_confidence": 0.29, "mask_iou_prev": 0.31, "overlap_score": 0.12, "usable": false, "decision": "rejected", "reject_reason": "motion blur"},
+    {"frame_id": "frame_009", "timestamp_ms": 960, "blur_score": 133.8, "feature_count": 462, "pose_confidence": 0.77, "mask_iou_prev": 0.73, "overlap_score": 0.61, "usable": true, "decision": "accepted"}
+  ],
+  "matching_primitives": {
+    "points": "ORB keypoints inside mask ROI",
+    "lines": "LSD/EDLines segments with epipolar consistency",
+    "planes": "RANSAC dominant plane in masked depth/point patch; normal agreement <= 35 deg"
+  }
+}
