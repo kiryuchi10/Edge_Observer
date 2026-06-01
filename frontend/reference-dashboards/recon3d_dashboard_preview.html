@@ -1,0 +1,287 @@
+
+<style>
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes ticker{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+.live{animation:blink 1.6s ease-in-out infinite}
+.tick{animation:ticker .25s ease-out}
+</style>
+<h2 class="sr-only">Recon3D production dashboard mockup — three-panel layout with webcam, metrics, and mesh list</h2>
+
+<div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;font-family:var(--font-sans)">
+
+  <div style="background:#060e1f;border-bottom:1px solid #1f2937;display:flex;align-items:center;padding:0 14px;height:44px;gap:12px">
+    <div style="width:22px;height:22px;border-radius:5px;background:var(--color-background-info);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--color-text-info);font-weight:500">R</div>
+    <span style="font-weight:500;font-size:13px;color:#e5e7eb;letter-spacing:-.01em">Recon3D</span>
+    <span style="font-size:10px;padding:1px 6px;border-radius:4px;background:#1f2937;color:#4b5563">v1.0</span>
+    <div style="flex:1;display:flex;gap:3px;align-items:center" id="pipeline-bar"></div>
+    <div style="display:flex;gap:6px">
+      <div style="font-size:11px;padding:4px 12px;border-radius:5px;background:#1d4ed8;color:#bfdbfe;cursor:pointer;font-weight:500" id="start-btn">▶ Start</div>
+      <div style="font-size:11px;padding:4px 12px;border-radius:5px;background:#2e1065;border:1px solid #4c1d95;color:#c4b5fd;cursor:pointer">⬡ Blender</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:180px 1fr 220px;height:480px">
+
+    <div style="background:#060e1f;border-right:1px solid #1f2937;padding:12px;display:flex;flex-direction:column;gap:14px;overflow-y:auto">
+      <div>
+        <div style="font-size:9px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Connections</div>
+        <div id="conn-list"></div>
+      </div>
+      <div>
+        <div style="font-size:9px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Metrics</div>
+        <div id="metric-grid" style="display:grid;gap:5px"></div>
+      </div>
+      <div>
+        <div style="font-size:9px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Counts</div>
+        <div id="counts"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;background:#000">
+      <div style="flex:1;position:relative;display:flex;align-items:center;justify-content:center">
+        <canvas id="cam" width="480" height="270" style="max-width:100%;max-height:100%"></canvas>
+        <div id="bbox-layer" style="position:absolute;inset:0;pointer-events:none"></div>
+        <div style="position:absolute;top:8px;left:8px;background:#000000bb;border:1px solid #1f2937;border-radius:5px;padding:3px 8px;font-size:10px;color:#9ca3af">
+          Stage: <strong style="color:#e5e7eb" id="stage-lbl">idle</strong>
+        </div>
+        <div style="position:absolute;top:8px;right:8px;display:flex;align-items:center;gap:5px;font-size:10px;color:#22c55e">
+          <span class="live" style="width:7px;height:7px;border-radius:50%;background:#22c55e;display:inline-block"></span>
+          <span id="fps-badge">0.0 fps</span>
+        </div>
+      </div>
+      <div style="height:140px;border-top:1px solid #1f2937;background:#060e1f;display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;padding:5px 10px;border-bottom:1px solid #111827">
+          <span style="font-size:9px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em;flex:1">Pipeline log</span>
+          <span id="log-toggle" style="font-size:9px;color:#ef4444;cursor:pointer" onclick="toggleLog()">⏸ pause</span>
+        </div>
+        <div id="log-box" style="flex:1;overflow-y:auto;font-family:var(--font-mono);font-size:9px;line-height:1.7;padding:4px 10px"></div>
+      </div>
+    </div>
+
+    <div style="background:#060e1f;border-left:1px solid #1f2937;display:flex;flex-direction:column">
+      <div style="padding:10px 12px;border-bottom:1px solid #1f2937">
+        <div style="font-size:9px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Detections</div>
+        <div id="det-list"></div>
+      </div>
+      <div style="flex:1;padding:10px 12px;overflow-y:auto">
+        <div style="font-size:9px;color:#4b5563;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Meshes</div>
+        <div id="mesh-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES=[
+  {id:"capturing",label:"Capture",c:"#3b82f6"},
+  {id:"detecting",label:"Detect",c:"#06b6d4"},
+  {id:"segmenting",label:"Segment",c:"#f59e0b"},
+  {id:"reconstructing",label:"Recon",c:"#8b5cf6"},
+  {id:"exporting",label:"Export",c:"#f97316"},
+  {id:"blender_push",label:"Blender",c:"#ec4899"},
+];
+const CONNS=[
+  ["Webcam","connected"],["FastAPI :8000","connected"],
+  ["Blender :9876","connected"],["CUDA:0","connected"],["SLAM","connected"],
+];
+const DETS=[
+  {cls:"chair",conf:0.94,selected:true},
+  {cls:"person",conf:0.88,selected:false},
+  {cls:"table",conf:0.72,selected:false},
+];
+const MESHES=[
+  {id:"a3f8b1",verts:8412,faces:16204,ts:"09:11:01"},
+  {id:"9c2e44",verts:6871,faces:13102,ts:"09:09:44"},
+];
+const LOGS=[
+  ["09:11:01","INFO","GRU fusion: S3_t → 142K voxels"],
+  ["09:11:00","INFO","Marching Cubes: 8412v 16204f"],
+  ["09:10:59","INFO","Fragment F004: 9 keyframes ready"],
+  ["09:10:58","INFO","SiamMask: chair IoU=0.91"],
+  ["09:10:57","INFO","YOLOv8: [chair 0.94] [person 0.88]"],
+  ["09:10:56","INFO","Keyframe #037 selected"],
+  ["09:10:55","INFO","BlenderMCP → recon_9c2e44 added"],
+  ["09:10:54","INFO","GLB exported 1.1MB /tmp/recon3d/"],
+  ["09:10:53","WARN","Pose confidence: 0.72 (low light)"],
+  ["09:10:52","INFO","Fragment F003 complete"],
+  ["09:10:51","INFO","Keyframe #028 selected (Δt>0.1m)"],
+  ["09:10:50","INFO","Detection: [chair 0.91] [table 0.72]"],
+];
+
+let running=false, stageIdx=0, logIdx=0, logRunning=true;
+let fps=0, detMs=0, segMs=0, reconMs=0, voxels=0, iou=0;
+let kf=0, frag=0, meshCount=0;
+
+function metricCard(label, val, unit, color){
+  return `<div style="background:#111827;border-radius:6px;padding:8px 10px;border:1px solid #1f2937">
+    <div style="font-size:8px;color:#6b7280;text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px">${label}</div>
+    <div style="display:flex;align-items:baseline;gap:3px">
+      <span style="font-size:17px;font-weight:500;color:${color}">${val}</span>
+      ${unit?`<span style="font-size:9px;color:#4b5563">${unit}</span>`:''}
+    </div>
+  </div>`;
+}
+
+function render(){
+  document.getElementById('stage-lbl').textContent = running ? STAGES[stageIdx%STAGES.length].id : "idle";
+  document.getElementById('fps-badge').textContent = (running?fps.toFixed(1):"0.0")+" fps";
+  document.getElementById('start-btn').textContent = running ? "⏹ Stop" : "▶ Start";
+  document.getElementById('start-btn').style.background = running ? "#7f1d1d" : "#1d4ed8";
+  document.getElementById('start-btn').style.color = running ? "#fca5a5" : "#bfdbfe";
+
+  const bar=document.getElementById('pipeline-bar');
+  bar.innerHTML=STAGES.map((s,i)=>{
+    const active=running&&i===stageIdx%STAGES.length;
+    const done=running&&i<stageIdx%STAGES.length;
+    return `${i>0?'<div style="width:10px;height:1px;background:#1f2937"></div>':''}<div style="padding:3px 7px;border-radius:3px;font-size:9px;font-weight:${active?600:400};background:${active?s.c+'22':done?'#1f2937':'#111827'};color:${active?s.c:done?'#374151':'#1f2937'};border:1px solid ${active?s.c+'44':'transparent'}">${s.label}</div>`;
+  }).join('');
+
+  const cl=document.getElementById('conn-list');
+  cl.innerHTML=CONNS.map(([lbl,st])=>`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid #111827;font-size:11px">
+    <span style="width:6px;height:6px;border-radius:50%;background:${st==='connected'?'#22c55e':'#4b5563'};flex-shrink:0"></span>
+    <span style="flex:1;color:#9ca3af;font-size:10px">${lbl}</span>
+    <span style="font-size:9px;color:${st==='connected'?'#22c55e':'#4b5563'}">${st}</span>
+  </div>`).join('');
+
+  const mg=document.getElementById('metric-grid');
+  if(running){
+    mg.innerHTML=
+      metricCard("FPS",fps.toFixed(1),"fps","#3b82f6")+
+      metricCard("Detect",Math.round(detMs),"ms","#06b6d4")+
+      metricCard("Segment",Math.round(segMs),"ms","#f59e0b")+
+      metricCard("Recon",Math.round(reconMs),"ms","#8b5cf6")+
+      metricCard("Voxels",voxels>1000?(voxels/1000).toFixed(0)+"K":voxels,"","#22c55e")+
+      metricCard("Mask IoU",iou.toFixed(2),"","#f97316");
+  } else {
+    mg.innerHTML='<div style="font-size:11px;color:#374151;text-align:center;padding:8px 0">Not running</div>';
+  }
+
+  const co=document.getElementById('counts');
+  co.innerHTML=[["Keyframes",kf,"#60a5fa"],["Fragments",frag,"#a78bfa"],["Meshes",meshCount,"#34d399"]].map(([l,v,c])=>
+    `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #111827;font-size:11px">
+      <span style="color:#6b7280">${l}</span>
+      <span style="color:${c};font-weight:500">${v}</span>
+    </div>`
+  ).join('');
+
+  const dl=document.getElementById('det-list');
+  dl.innerHTML=DETS.map(d=>
+    `<div style="display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:5px;margin-bottom:3px;background:${d.selected?'#1e1b4b':'#111827'};border:1px solid ${d.selected?'#4f46e5':'#1f2937'}">
+      <div style="width:6px;height:6px;border-radius:50%;background:${d.selected?'#818cf8':'#374151'}"></div>
+      <span style="flex:1;font-size:11px;color:#e5e7eb">${d.cls}</span>
+      <span style="font-size:10px;color:#6b7280">${Math.round(d.conf*100)}%</span>
+    </div>`
+  ).join('');
+
+  const ml=document.getElementById('mesh-list');
+  ml.innerHTML=(meshCount===0?'<div style="font-size:11px;color:#374151;text-align:center;padding:6px 0">No meshes yet</div>':
+    MESHES.slice(0,meshCount).map(m=>
+      `<div style="background:#111827;border:1px solid #1f2937;border-radius:7px;padding:8px 10px;margin-bottom:6px">
+        <div style="font-size:10px;color:#6b7280;margin-bottom:3px">${m.ts} · ${m.id}</div>
+        <div style="display:flex;gap:6px;font-size:10px;margin-bottom:6px">
+          <span style="color:#34d399">${m.verts.toLocaleString()} v</span>
+          <span style="color:#4b5563">·</span>
+          <span style="color:#60a5fa">${m.faces.toLocaleString()} f</span>
+        </div>
+        <div style="display:flex;gap:4px">
+          <div style="flex:1;text-align:center;font-size:9px;padding:3px 0;border-radius:4px;background:#1f2937;color:#9ca3af;border:1px solid #374151">↓ GLB</div>
+          <div style="flex:1;text-align:center;font-size:9px;padding:3px 0;border-radius:4px;background:#2e1065;color:#c4b5fd;border:1px solid #4c1d95">→ Blender</div>
+        </div>
+      </div>`
+    ).join('')
+  );
+
+  renderCam();
+}
+
+function renderCam(){
+  const canvas=document.getElementById('cam');
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#000';
+  ctx.fillRect(0,0,480,270);
+  if(running){
+    ctx.fillStyle='#0f172a';
+    ctx.fillRect(0,0,480,270);
+    for(let i=0;i<12;i++){
+      ctx.fillStyle=`rgba(30,40,60,${0.4+0.1*(i%3)})`;
+      ctx.fillRect(i*42,0,40,270);
+    }
+    ctx.fillStyle='rgba(30,58,138,0.15)';
+    ctx.fillRect(60,50,180,140);
+    ctx.fillStyle='rgba(109,40,217,0.1)';
+    ctx.fillRect(270,70,160,120);
+    ctx.strokeStyle='#22d3ee';
+    ctx.lineWidth=1.5;
+    ctx.strokeRect(62,52,176,136);
+    ctx.fillStyle='#22d3ee';
+    ctx.font='bold 9px monospace';
+    ctx.fillText('chair 94%',66,49);
+    ctx.strokeStyle='rgba(34,211,238,0.4)';
+    ctx.lineWidth=0.5;
+    ctx.strokeRect(272,72,156,116);
+    ctx.fillStyle='rgba(34,211,238,0.6)';
+    ctx.font='9px monospace';
+    ctx.fillText('person 88%',276,70);
+    ctx.strokeStyle='rgba(100,100,120,0.3)';
+    ctx.lineWidth=0.5;
+    for(let i=0;i<8;i++){
+      ctx.beginPath();
+      ctx.moveTo(60+i*12,48);
+      ctx.lineTo(60+(i+1)*12,48);
+      ctx.stroke();
+    }
+  } else {
+    ctx.fillStyle='#111';
+    ctx.font='11px sans-serif';
+    ctx.fillStyle='#374151';
+    ctx.textAlign='center';
+    ctx.fillText('Click Start to begin',240,140);
+  }
+}
+
+function renderLog(){
+  const box=document.getElementById('log-box');
+  const n=Math.min(logIdx+1,LOGS.length);
+  const visible=LOGS.slice(0,n);
+  box.innerHTML=visible.map(([t,lv,msg])=>{
+    const c=lv==='ERROR'?'#ef4444':lv==='WARN'?'#f59e0b':'#22c55e';
+    return `<div style="display:flex;gap:7px"><span style="color:#374151;flex-shrink:0">${t}</span><span style="color:${c};flex-shrink:0;width:30px">${lv}</span><span style="color:#9ca3af">${msg}</span></div>`;
+  }).join('');
+  box.scrollTop=box.scrollHeight;
+}
+
+function toggleLog(){
+  logRunning=!logRunning;
+  const el=document.getElementById('log-toggle');
+  el.textContent=logRunning?'⏸ pause':'▶ resume';
+  el.style.color=logRunning?'#ef4444':'#22c55e';
+}
+
+document.getElementById('start-btn').onclick=function(){
+  running=!running;
+  if(!running){stageIdx=0;fps=0;kf=0;frag=0;}
+  render();
+};
+
+setInterval(()=>{
+  if(running){
+    stageIdx++;
+    fps=26+Math.random()*8;
+    detMs=3+Math.random()*3;
+    segMs=15+Math.random()*8;
+    reconMs=28+Math.random()*12;
+    voxels=Math.min(200000,voxels+(5000+Math.random()*8000));
+    iou=0.82+Math.random()*0.12;
+    kf++;
+    if(kf%9===0){frag++;meshCount=Math.min(2,Math.floor(frag/1)+1);}
+  }
+  if(logRunning&&running&&Math.random()>0.5){
+    logIdx=Math.min(logIdx+1,LOGS.length-1);
+    renderLog();
+  }
+  render();
+},800);
+
+render();
+renderLog();
+</script>

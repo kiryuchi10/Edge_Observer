@@ -25,6 +25,10 @@ imports/zip-sources/**/dataset/
 imports/zip-sources/**/result/
 vendor/**/dataset/
 vendor/**/result/
+vendor/blender-mcp/.venv/
+vendor/siammask/**/*.pth
+vendor/siammask/.conda/
+data/siammask_runs/
 
 *.csv
 *.tsv
@@ -91,15 +95,10 @@ apps/webcam3d-backend/face_mesh_training/
 apps/webcam3d-backend/logs/
 
 # ================================
-# Markdown policy
+# Markdown policy — only readme.md (any letter case), all other *.md ignored
 # ================================
 *.md
-!README.md
-!docs/**/*.md
-!apps/README.md
-!frontend/README.md
-!k8s/README.md
-!docs/DASHBOARD_AIML_INTEGRATION.md
+!**/[Rr][Ee][Aa][Dd][Mm][Ee].md
 
 # ================================
 # Python cache / virtual env

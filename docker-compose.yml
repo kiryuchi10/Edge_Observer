@@ -1,28 +1,28 @@
-version: '3.8'
-
 services:
-  edge-reader:
+  backend:
     build:
       context: .
-      dockerfile: docker/Dockerfile.backend
+      dockerfile: backend/Dockerfile
     ports:
       - "8000:8000"
-    environment:
-      - PAPERS_ROOT=/app/papers
-      - PAPERS_CHAT_DIR=/app/papers/chat
-      - ENVIRONMENT=development
-      - LOG_LEVEL=INFO
-      - MCP_ENABLED=true
-      - MCP_PHASE=late
-      - BLENDER_EXECUTABLE_PATH=C:\Program Files\Blender Foundation\Blender 4.5\blender-launcher.exe
-      - MODELS_3D_DIR=/app/data/models_3d
     volumes:
-      - ./papers:/app/papers
-      - ./logs:/app/logs
-      - ./backend/data:/app/data
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8000/healthz || exit 1"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
+      - ./data/models:/models:ro
+      - ./data/recon:/data/recon
+    environment:
+      - BLENDER_HOST=host.docker.internal
+      - BLENDER_PORT=9876
+      - RECON_DEVICE=cpu
+      - RECONSTRUCTION_MODE=lite
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8000
+    depends_on:
+      - backend

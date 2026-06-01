@@ -1,6 +1,8 @@
 #Requires -Version 5.1
 <#
-  Full feature demonstration on unified backend :8000.
+  App UI feature walkthrough — pages, dashboards, and React surfaces only.
+  Does NOT probe REST/API endpoints (no health checks, no POST /api/*).
+
   Usage: .\scripts\demonstrate_all_features.ps1
          .\scripts\demonstrate_all_features.ps1 -OpenBrowser
 #>
@@ -8,116 +10,139 @@ param([switch]$OpenBrowser)
 $ErrorActionPreference = "Continue"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $RepoRoot
-$py = Join-Path $RepoRoot ".venv\Scripts\python.exe"
-$base = "http://127.0.0.1:8000"
 
 function Step($n, $title) { Write-Host "`n=== [$n] $title ===" -ForegroundColor Cyan }
 function Ok($m) { Write-Host "  [OK] $m" -ForegroundColor Green }
 function Warn($m) { Write-Host "  [WARN] $m" -ForegroundColor Yellow }
 function Fail($m) { Write-Host "  [FAIL] $m" -ForegroundColor Red }
 
-Step 0 "Start stack"
+function Test-Page {
+    param(
+        [string]$Name,
+        [string]$Url,
+        [string[]]$MustContain = @()
+    )
+    try {
+        $r = Invoke-WebRequest $Url -UseBasicParsing -TimeoutSec 12
+        if ($r.StatusCode -ne 200) {
+            Fail "$Name HTTP $($r.StatusCode) $Url"
+            return $false
+        }
+        $body = $r.Content
+        $missing = @($MustContain | Where-Object { $body -notmatch [regex]::Escape($_) })
+        if ($missing.Count -gt 0) {
+            Fail "$Name missing UI: $($missing -join ', ') — $Url"
+            return $false
+        }
+        if ($MustContain.Count -gt 0) {
+            Ok "$Name UI verified ($($MustContain -join ', '))"
+        } else {
+            Ok "$Name HTTP 200"
+        }
+        return $true
+    } catch {
+        Fail "$Name $($_.Exception.Message) — $Url"
+        return $false
+    }
+}
+
+function Test-PortUp($port) {
+    $c = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
+    return [bool]$c
+}
+
+Step 0 "Start app stack (backend + frontends)"
 & (Join-Path $RepoRoot "scripts\start_unified_demo.ps1")
-Start-Sleep -Seconds 2
+Start-Sleep -Seconds 3
 
-function Try-Get($path) {
-    try { return Invoke-RestMethod "$base$path" -TimeoutSec 12 } catch { return $null }
+$pass = 0
+$fail = 0
+function Record($ok) { if ($ok) { $script:pass++ } else { $script:fail++ } }
+
+Step 1 "Dev servers listening"
+foreach ($p in @(8000, 5173, 5180)) {
+    if (Test-PortUp $p) { Ok "Port :$p listening"; Record $true }
+    else { Warn "Port :$p not up"; Record $false }
 }
-function Try-Post($path, $body) {
-    try {
-        return Invoke-RestMethod "$base$path" -Method Post -Body ($body | ConvertTo-Json) -ContentType "application/json" -TimeoutSec 20
-    } catch { return $null }
+
+Step 2 "Recon3D React app (:5173) — shell + built bundle strings"
+Record (Test-Page "Vite shell" "http://127.0.0.1:5173/" @("id=`"root`""))
+$distJs = Get-ChildItem (Join-Path $RepoRoot "frontend\dist\assets\index-*.js") -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($distJs) {
+    $js = Get-Content $distJs.FullName -Raw -ErrorAction SilentlyContinue
+    foreach ($needle in @("Recon3D", "3D Recon", "Legacy dashboard", "Pipeline log")) {
+        if ($js -match [regex]::Escape($needle)) { Ok "Bundle contains '$needle'"; Record $true }
+        else { Warn "Bundle missing '$needle' (run: cd frontend; npm run build)"; Record $false }
+    }
+} else {
+    Warn "No frontend/dist build — run: cd frontend; npm run build"
+    Record $false
 }
 
-Step 1 "Platform + DB"
-$h = Try-Get "/api/v1/health"
-if ($h.status -eq "healthy") { Ok "Platform health" } else { Fail "Platform health" }
-$dev = Try-Post "/api/v1/devices" @{ name = "demo-all-features"; device_type = "webcam"; status = "online" }
-if ($dev.id) { Ok "Device POST id=$($dev.id)" } else { Warn "Device POST" }
-$devs = Try-Get "/api/v1/devices"
-Ok "Devices count: $($devs.Count)"
+Step 3 "Recon3D static mockup (reference dashboard)"
+Record (Test-Page "Recon3D mockup" "http://127.0.0.1:8000/dashboards/recon3d_dashboard_preview.html" @(
+    "Recon3D", "Connections", "Pipeline log", "Detections", "Meshes", "Start"
+))
 
-Step 2 "Skeleton demo + MCP"
-$sk = Try-Get "/api/v1/demo/skeleton-demo"
-if ($sk.joints) { Ok "Skeleton demo joints=$($sk.joints.Count)" } else { Warn "Skeleton demo" }
-$mcp = Try-Get "/api/v1/mcp/capabilities"
-if ($mcp.tools) { Ok "MCP tools=$($mcp.tools.Count)" } else { Warn "MCP" }
+Step 4 "Optional legacy HTML dashboards (if present under reference-dashboards/)"
+$refDir = Join-Path $RepoRoot "frontend\reference-dashboards"
+Get-ChildItem $refDir -Filter "*.html" -ErrorAction SilentlyContinue | ForEach-Object {
+    $name = $_.BaseName
+    Record (Test-Page "Reference $name" "http://127.0.0.1:8000/dashboards/$($_.Name)" @())
+}
+if (-not (Get-ChildItem $refDir -Filter "*.html" -ErrorAction SilentlyContinue)) {
+    Warn "No reference HTML in frontend/reference-dashboards/"
+    Record $false
+}
 
-Step 3 "Edge vision (YOLO stub)"
-$ml = Try-Get "/v1/vision/ml-status"
-if ($ml.mode) { Ok "Vision mode=$($ml.mode)" } else { Fail "Vision ml-status" }
+Step 5 "Edge Observer / KPI app (:5180) — optional second frontend"
+if (Test-PortUp 5180) {
+    Record (Test-Page "KPI index" "http://127.0.0.1:5180/" @())
+    Record (Test-Page "Webcam vision route" "http://127.0.0.1:5180/webcam-vision" @())
+} else {
+    Warn "KPI :5180 not running — start: cd frontend/kpi-dashboard; npm run preview"
+    Record $false
+}
 
-Step 4 "Mesh stitch + Vision3D pipeline"
-$ms = Try-Post "/api/v1/mesh-stitch/demo" @{}
-if ($ms.status) { Ok "Mesh-stitch demo views=$($ms.n_views)" } else { Warn "Mesh-stitch" }
-$v3 = Try-Get "/api/v1/vision3d/health"
-if ($v3.status) { Ok "Vision3D API $($v3.status)" } else { Warn "Vision3D" }
+Step 6 "Legacy Webcam3D React sidebar pages (source inventory)"
+$legacyPages = @(
+    "frontend/src/pages/Dashboard.tsx",
+    "frontend/src/pages/EdgeObserverWorkbench.tsx",
+    "frontend/src/pages/MeshPipelinePage.tsx"
+)
+foreach ($rel in $legacyPages) {
+    $path = Join-Path $RepoRoot $rel
+    if (Test-Path $path) { Ok "Legacy page present: $rel"; Record $true }
+    else { Fail "Missing: $rel"; Record $false }
+}
 
-Step 5 "NeuralRecon webcam 3D API"
-$pipe = Try-Get "/api/metrics/pipeline"
-if ($pipe.stages) { Ok "Webcam pipeline stages=$($pipe.stages.Count)" } else { Warn "Webcam pipeline" }
-$ws = Try-Post "/api/reconstruction/start" @{ scene_name = "demo-webcam"; n_views = 9 }
-if ($ws.session_id) {
-    Ok "Webcam session $($ws.session_id)"
-    Start-Sleep -Seconds 2
-    $wl = Try-Get "/api/reconstruction/$($ws.session_id)/logs"
-    Ok "Webcam logs lines=$($wl.lines.Count)"
-    Try-Post "/api/reconstruction/stop/$($ws.session_id)" @{} | Out-Null
-} else { Warn "Webcam reconstruction start" }
-
-Step 6 "NeuralRecon jobs dashboard API"
-$jh = Try-Get "/api/health"
-if ($jh.status -eq "ok") { Ok "Jobs health (unified)" } else { Warn "Jobs health" }
-$job = Try-Post "/api/jobs" @{ name = "walkthrough-all"; input_path = "C:\nonexistent\stub"; description = "demo" }
-if ($job.job_id) {
-    Ok "Job created $($job.job_id)"
-    Start-Sleep -Seconds 3
-    $j2 = Try-Get "/api/jobs/$($job.job_id)"
-    Ok "Job status=$($j2.status)"
-} else { Warn "Job create" }
-
-Step 7 "AIML modules (neuralrecon_aiml)"
-$ai = Try-Get "/api/aiml/info"
-if ($ai.modules) { Ok "AIML modules=$($ai.modules.Count)" } else { Warn "AIML info" }
-
-Step 8 "Legacy AIML (NLP + RAG)"
-$an = Try-Post "/analysis/text" @{ text = "Edge Observer full demo" }
-if ($an.analysis) { Ok "NLP analysis" } else { Warn "NLP" }
-$ch = Try-Post "/chat/" @{ query = "What is edge vision?" }
-if ($ch.answer) { Ok "RAG chat" } else { Warn "Chat" }
-
-Step 9 "Webcam3D unified routes"
-$w = Try-Get "/api/health"
-if ($w.features) { Ok "Webcam3D features: $($w.features -join ', ')" } else { Warn "Webcam3D health" }
-$cube = Try-Post "/api/modeling/command" @{ command = "make cube size 1.2" }
-if ($cube.primitive) { Ok "Modeling cube verts=$($cube.metrics.vertex_count)" } else { Warn "Modeling" }
-
-Step 10 "Frontends"
+Step 7 "Recon3D component tree"
 @(
-    @{ Name = "KPI / Edge Observer"; Url = "http://127.0.0.1:5180/" },
-    @{ Name = "Webcam vision"; Url = "http://127.0.0.1:5180/webcam-vision" },
-    @{ Name = "Webcam3D React"; Url = "http://127.0.0.1:5173/" },
-    @{ Name = "NeuralRecon HTML"; Url = "http://127.0.0.1:8000/dashboards/neuralrecon_dashboard.html" },
-    @{ Name = "Webcam3D NeuralRecon HTML"; Url = "http://127.0.0.1:8000/dashboards/neuralrecon_webcam_3d_dashboard.html" },
-    @{ Name = "Vision3D MCP HTML"; Url = "http://127.0.0.1:8000/dashboards/vision3d_mcp_platform_dashboard.html" },
-    @{ Name = "Swagger"; Url = "http://127.0.0.1:8000/docs" }
+    "frontend/src/components/recon/Recon3dDashboard.tsx",
+    "frontend/src/components/recon/MeshViewport.tsx",
+    "frontend/src/pages/ReconPipelinePage.tsx",
+    "frontend/src/stores/reconPipelineStore.ts",
+    "frontend/src/hooks/useWebcamStream.ts",
+    "frontend/src/hooks/useMeshSocket.ts"
 ) | ForEach-Object {
-    try {
-        $r = Invoke-WebRequest $_.Url -UseBasicParsing -TimeoutSec 8
-        Ok "$($_.Name) HTTP $($r.StatusCode)"
-    } catch { Fail "$($_.Name) $($_.Url)" }
+    $path = Join-Path $RepoRoot $_
+    if (Test-Path $path) { Ok "Recon UI: $_"; Record $true }
+    else { Fail "Missing: $_"; Record $false }
 }
 
-Write-Host "`n=== Demo URLs ===" -ForegroundColor Green
-Write-Host "  Edge Observer     http://127.0.0.1:5180/"
-Write-Host "  Webcam3D          http://127.0.0.1:5173/"
-Write-Host "  NeuralRecon jobs  http://127.0.0.1:8000/dashboards/neuralrecon_dashboard.html"
-Write-Host "  Webcam3D NR HTML   http://127.0.0.1:8000/dashboards/neuralrecon_webcam_3d_dashboard.html"
-Write-Host "  API docs          http://127.0.0.1:8000/docs"
+Write-Host "`n=== App feature URLs (open in browser) ===" -ForegroundColor Green
+Write-Host "  Recon3D (live React)     http://127.0.0.1:5173/          → tab '3D Recon (new)'"
+Write-Host "  Legacy Webcam3D          http://127.0.0.1:5173/          → tab 'Legacy dashboard'"
+Write-Host "  Recon3D mockup           http://127.0.0.1:8000/dashboards/recon3d_dashboard_preview.html"
+Write-Host "  Edge Observer KPI        http://127.0.0.1:5180/  (optional)"
+
+Write-Host "`n=== Summary ===" -ForegroundColor $(if ($fail -eq 0) { "Green" } else { "Yellow" })
+Write-Host "  Passed: $pass  Failed/Warn: $fail"
 
 if ($OpenBrowser) {
-    Start-Process "http://127.0.0.1:5180/"
     Start-Process "http://127.0.0.1:5173/"
-    Start-Process "http://127.0.0.1:8000/dashboards/neuralrecon_dashboard.html"
-    Start-Process "http://127.0.0.1:8000/docs"
+    Start-Process "http://127.0.0.1:8000/dashboards/recon3d_dashboard_preview.html"
+    Start-Process "http://127.0.0.1:5180/"
 }
+
+if ($fail -gt 0) { exit 1 }
